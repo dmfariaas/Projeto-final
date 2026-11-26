@@ -13,7 +13,7 @@ Aqui estão o relatório, a planilha de métricas, as evidências dos testes e a
 Análise e Desenvolvimento de Sistemas, Centro Universitário Internacional UNINTER.
 Projeto Multidisciplinar: Trilha de Qualidade de Software · 2026.
 
-[Relatório em PDF][entrega] · [Texto do relatório][relatorio] · [Planilha de métricas][planilha]
+[Relatório em PDF][entrega] · [Texto do relatório][relatorio] · [Planilha de métricas][planilha] · [Pacote ZIP][pacote] · [Ficha de coleta][ficha]
 
 ![Interface do restaurante Raízes do Nordeste, com cardápio e resumo do pedido][previa]
 
@@ -113,6 +113,7 @@ As duas interfaces usam HTML, CSS e JavaScript. Os cálculos monetários são fe
     └── Projeto_Qualidade_4992220/
         ├── INICIAR_DEMONSTRACAO.cmd
         ├── LEIA_PRIMEIRO.md
+        ├── FICHA_DE_COLETA.md
         ├── qa_interface.mjs
         ├── prototipo/
         │   ├── index.html          # Interface e interação
@@ -122,7 +123,8 @@ As duas interfaces usam HTML, CSS e JavaScript. Os cálculos monetários são fe
         │   ├── repository.py       # Persistência SQLite
         │   ├── tests.py            # Testes de regras, API e concorrência
         │   └── run_evidence.py     # Coleta de resultados e ensaio de carga
-        ├── evidencias/             # Resultados, logs e capturas
+        ├── evidencias/             # Resultados históricos, logs e capturas
+        ├── Diagnostico_Tecnico_IA/  # Diagnóstico de 26 de novembro
         └── output/                 # Documentos do pacote acadêmico
 ```
 
@@ -152,7 +154,7 @@ Para executar a suíte e o ensaio de carga de **200 pedidos com dez tarefas conc
 python run_evidence.py
 ```
 
-O segundo comando atualiza `testes.txt`, `testes.json`, `desempenho.json` e `fontes_sha256.json` na pasta `evidencias`. Os testes usam bancos temporários, separados do banco da demonstração.
+O segundo comando atualiza `testes.txt`, `testes.json`, `desempenho.json` e `fontes_sha256.json` na pasta `evidencias`. Execute-o em uma cópia do pacote para preservar os registros históricos. Os testes usam bancos temporários, separados do banco da demonstração.
 
 ### Interface
 
@@ -182,9 +184,17 @@ Esses tempos foram obtidos na máquina de teste, com SQLite e pagamento simulado
 
 Os arquivos de evidências conservam os resultados daquela execução. Os hashes em `fontes_sha256.json` identificam o código anterior à formatação, portanto não devem ser usados como registro de uma nova medição.
 
+### Diagnóstico técnico de 26 de novembro de 2026
+
+O diagnóstico com assistência do Codex registra três etapas de estresse na API local com 10, 20 e 50 clientes simultâneos e uma etapa de recuperação. O [resumo][diagnostico] identifica a origem, o método e os resultados. Estão disponíveis o [CSV do ensaio][amostras] e o [CSV das checagens da página pública][janela], com 16 verificações em 15 minutos.
+
+Os resultados do PDF continuam associados às medições históricas descritas no relatório. O diagnóstico de novembro acompanha o pacote como material de apoio.
+
 ## Documentação
 
-- [Relatório em PDF][entrega]: versão preparada para a entrega acadêmica, com requisitos, plano de qualidade, testes, métricas e análise dos resultados.
+- [Relatório em PDF][entrega] com 45 páginas, revisado em 26 de novembro de 2026.
+- [Pacote ZIP][pacote] com o protótipo local, os documentos e os arquivos de apoio.
+- [Ficha de coleta][ficha] em branco para registrar testes manuais, avaliação com participantes e métricas.
 - [Relatório em Markdown][relatorio]: texto editável do trabalho.
 - [Planilha de métricas][planilha]: fórmulas, resultados individuais dos testes e amostras de carga.
 - [Guia da demonstração][guia]: instruções de uso e desenvolvimento do pacote.
@@ -195,11 +205,16 @@ Os arquivos de evidências conservam os resultados daquela execução. Os hashes
 
 O projeto tem alcance acadêmico: os pagamentos são simulados, não há autenticação de clientes reais e os cinco canais são opções de uma única interface. Na versão online, os dados pertencem ao navegador, sem sincronização entre dispositivos. Na versão Python, os pedidos ficam no SQLite local e o estado da tela é mantido na sessão da aba.
 
-Os testes de concorrência do pacote acadêmico avaliam o SQLite local. Ainda faltam medições de disponibilidade mensal, satisfação dos usuários e aceite de negócio, além de testes em aparelhos físicos e de estresse prolongado. A planilha identifica como **Não medido** tudo o que ainda não teve coleta.
+Ainda estão pendentes o piloto de usabilidade, o aceite de negócio, a satisfação dos usuários, os testes em aparelhos físicos e a disponibilidade mensal da API local. A planilha indica quais métricas seguem sem medição. O relatório registra os defeitos em aberto, e a contagem de defeitos identificados por versão ainda precisa ser apurada.
 
 [entrega]: entrega/4992220_Projeto_Qualidade.PDF
 [relatorio]: 4992220_Projeto_Qualidade.md
 [planilha]: 4992220_Metricas_Qualidade.xlsx
+[pacote]: 4992220_Projeto_Qualidade_Completo.zip
+[ficha]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/FICHA_DE_COLETA.md
+[diagnostico]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/Diagnostico_Tecnico_IA/resumo.json
+[amostras]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/Diagnostico_Tecnico_IA/amostras.csv
+[janela]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/Diagnostico_Tecnico_IA/janela_pagina_publica.csv
 [guia]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/LEIA_PRIMEIRO.md
 [previa]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/previa_restaurante.png
 [evidencias]: 4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias

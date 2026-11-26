@@ -1,0 +1,119 @@
+{
+  "origem": "Diagnostico tecnico executado com assistencia de IA (Codex)",
+  "alvo": "API Python local em 127.0.0.1; SQLite e pagamento simulado",
+  "inicio": "2026-11-26T18:18:30.906+00:00",
+  "python": "3.14.10",
+  "sistema": "Windows",
+  "processadores_logicos": 16,
+  "versao_referencia": "copia local preparada a partir de Projeto-final main cac29f5",
+  "sha256_fontes": {
+    "api.py": "7d1771f7a01f3d60ffdbde0d06d3218c720e74187f59b60f0aeaa5e751f04beb",
+    "repository.py": "85a01e79c7909a9316e9d434aa889a60919383a82df0d126766ed2958ca5e49e",
+    "service.py": "3160ac6d7cde7abfa320dd51eeb16ee44e345b1c64e9466d08384e21bb2e3c70",
+    "domain.py": "ee3d3e63207e6809ac1711135a6dc37cc5c3e986124c2da6b7cd6063530ad949",
+    "tests.py": "3ce9d578af752a66fc2ed7032c2a3e0aa93db122c6ac09aee600d54855cffd76"
+  },
+  "configuracao": {
+    "clientes_por_etapa": [
+      10,
+      20,
+      50
+    ],
+    "segundos_por_etapa": 300,
+    "cadencia": "ate 1 pedido por segundo por cliente; uma solicitacao em andamento por cliente",
+    "pedido": "WEB, 1 suco por pedido, unidades REC/JPA alternadas, pagamento aprovado simulado",
+    "segundos_recuperacao": 300,
+    "cadencia_recuperacao": "GET /api/health a cada 5 segundos; pedido novo ao final",
+    "parada": "a primeira falha tecnica, resposta inesperada, ou media/p95 >= 2000 ms em janela de 15 s com ao menos 20 amostras",
+    "estoque_de_teste_por_produto_e_unidade": 1000000,
+    "recursos": "memoria residente amostrada a cada segundo e CPU media como % de um nucleo; servidor e gerador no mesmo processo",
+    "p95": "posto mais proximo"
+  },
+  "etapas": [
+    {
+      "etapa": "carga_10",
+      "clientes": 10,
+      "inicio": "2026-11-26T18:18:31.049+00:00",
+      "fim": "2026-11-26T18:23:31.054+00:00",
+      "duracao_s": 300.0,
+      "amostras": 2980,
+      "sucesso": 2980,
+      "falhas": 0,
+      "media_ms": 12.552,
+      "p95_ms": 25.159,
+      "maximo_ms": 106.966,
+      "cpu_media_pct_de_um_nucleo": 7.27,
+      "memoria_residente_pico_mib_amostrada": 44.7,
+      "motivo_interrupcao": null,
+      "tipos_de_falha": []
+    },
+    {
+      "etapa": "carga_20",
+      "clientes": 20,
+      "inicio": "2026-11-26T18:23:31.061+00:00",
+      "fim": "2026-11-26T18:28:31.067+00:00",
+      "duracao_s": 300.0,
+      "amostras": 5942,
+      "sucesso": 5942,
+      "falhas": 0,
+      "media_ms": 14.79,
+      "p95_ms": 24.926,
+      "maximo_ms": 560.046,
+      "cpu_media_pct_de_um_nucleo": 16.08,
+      "memoria_residente_pico_mib_amostrada": 44.7,
+      "motivo_interrupcao": null,
+      "tipos_de_falha": []
+    },
+    {
+      "etapa": "carga_50",
+      "clientes": 50,
+      "inicio": "2026-11-26T18:28:31.076+00:00",
+      "fim": "2026-11-26T18:33:31.189+00:00",
+      "duracao_s": 300.11,
+      "amostras": 14769,
+      "sucesso": 14769,
+      "falhas": 0,
+      "media_ms": 45.258,
+      "p95_ms": 54.724,
+      "maximo_ms": 5046.334,
+      "cpu_media_pct_de_um_nucleo": 36.53,
+      "memoria_residente_pico_mib_amostrada": 71.6,
+      "motivo_interrupcao": null,
+      "tipos_de_falha": []
+    },
+    {
+      "etapa": "recuperacao",
+      "clientes": 1,
+      "inicio": "2026-11-26T18:33:31.203+00:00",
+      "fim": "2026-11-26T18:38:31.204+00:00",
+      "duracao_s": 300.0,
+      "amostras": 60,
+      "sucesso": 60,
+      "falhas": 0,
+      "media_ms": 2.478,
+      "p95_ms": 2.6,
+      "maximo_ms": 16.901,
+      "cpu_media_pct_de_um_nucleo": 0.09,
+      "memoria_residente_pico_mib_amostrada": 61.2,
+      "motivo_interrupcao": null,
+      "tipos_de_falha": []
+    }
+  ],
+  "situacao": "CONCLUIDO",
+  "pedido_novo_apos_recuperacao": {
+    "http": 201,
+    "erro": ""
+  },
+  "banco_teste": {
+    "pedidos_por_estado": {
+      "CONFIRMADO": 23693
+    },
+    "estoque_final_suco": {
+      "REC": 988156,
+      "JPA": 988151
+    },
+    "baixas_de_estoque": 23693,
+    "pedidos_confirmados": 23693
+  },
+  "fim": "2026-11-26T18:38:31.308+00:00"
+}
