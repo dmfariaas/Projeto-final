@@ -186,13 +186,13 @@ Os arquivos de evidências conservam os resultados daquela execução. Os hashes
 
 ### Diagnóstico técnico de 26 de novembro de 2026
 
-O diagnóstico com assistência do Codex registra três etapas de estresse na API local com 10, 20 e 50 clientes simultâneos e uma etapa de recuperação. O [resumo][diagnostico] identifica a origem, o método e os resultados. Estão disponíveis o [CSV do ensaio][amostras] e o [CSV das checagens da página pública][janela], com 16 verificações em 15 minutos.
+O diagnóstico exploratório de 26 de novembro foi executado com apoio do Codex na API local. O servidor e o gerador de carga rodaram no mesmo processo, com SQLite e pagamento simulado. As etapas de 10, 20 e 50 clientes simultâneos duraram cinco minutos cada, seguidas de cinco minutos de recuperação. O [resumo][diagnostico] identifica a origem, o método e os resultados. Estão disponíveis o [CSV do ensaio][amostras] e o [CSV das checagens da página pública][janela], com 16 de 16 verificações bem-sucedidas em 15 minutos.
 
-Os resultados do PDF continuam associados às medições históricas descritas no relatório. O diagnóstico de novembro acompanha o pacote como material de apoio.
+O procedimento acadêmico de estresse em ambiente dedicado (seção 4.3.3) está registrado como **Planejado / Não executado**. O diagnóstico local de novembro, o ensaio de carga de 200 pedidos (EV02) e a disputa de estoque CC02 têm registros separados.
 
 ## Documentação
 
-- [Relatório em PDF][entrega] com 45 páginas, revisado em 26 de novembro de 2026.
+- [Relatório em PDF][entrega] com 46 páginas, revisado em 30 de novembro de 2026.
 - [Pacote ZIP][pacote] com o protótipo local, os documentos e os arquivos de apoio.
 - [Ficha de coleta][ficha] em branco para registrar testes manuais, avaliação com participantes e métricas.
 - [Relatório em Markdown][relatorio]: texto editável do trabalho.
@@ -205,7 +205,7 @@ Os resultados do PDF continuam associados às medições históricas descritas n
 
 O projeto tem alcance acadêmico: os pagamentos são simulados, não há autenticação de clientes reais e os cinco canais são opções de uma única interface. Na versão online, os dados pertencem ao navegador, sem sincronização entre dispositivos. Na versão Python, os pedidos ficam no SQLite local e o estado da tela é mantido na sessão da aba.
 
-Ainda estão pendentes o piloto de usabilidade, o aceite de negócio, a satisfação dos usuários, os testes em aparelhos físicos e a disponibilidade mensal da API local. A planilha indica quais métricas seguem sem medição. O relatório registra os defeitos em aberto, e a contagem de defeitos identificados por versão ainda precisa ser apurada.
+Ainda estão pendentes o piloto de usabilidade, o aceite de negócio, a satisfação dos usuários, os testes em aparelhos físicos. A disponibilidade mensal da API (RQ02/EV06) consta como **Não medido**. A gestão formal de consentimento e as integrações com serviços reais ficam pendentes para a implantação comercial. A tabela de defeitos identifica o D01 e as 26 ocorrências iniciais. Os totais das duas revisões seguintes ainda não foram apurados.
 
 [entrega]: entrega/4992220_Projeto_Qualidade.PDF
 [relatorio]: 4992220_Projeto_Qualidade.md

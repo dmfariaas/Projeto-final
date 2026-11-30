@@ -468,7 +468,9 @@ Fonte: planejamento do projeto (2026).
 
 A API verifica o token de demonstração, limita o corpo da requisição a 16 KB e rejeita campos extras. O acesso ao banco utiliza consultas parametrizadas. Na interface, os resultados são inseridos como texto, sem interpretar HTML enviado pelo usuário.
 
-Permanecem pendentes HTTPS comercial, identidade real, gestão de consentimento, criptografia em repouso, eliminação automatizada e atendimento de direitos. O token fornecido pela página é restrito à demonstração no computador. O conjunto atual de controles, portanto, não permite declarar conformidade integral com a LGPD nem autoriza o tratamento de dados pessoais reais.
+**Gestão de consentimento.** Pendente (não implementado no protótipo). O aviso explica o uso de dados fictícios, e a fidelidade é opcional e vem desmarcada. Para implantação real, o plano prevê registro e revogação do consentimento quando aplicável, finalidade específica para marketing e outros usos de dados reais, retenção e atendimento aos direitos do titular.
+
+Também faltam HTTPS comercial, identidade real, criptografia em repouso e eliminação automatizada. O token fornecido pela página está restrito à demonstração local. O tratamento de dados pessoais reais depende dos controles previstos e da validação de conformidade.
 
 # 4 PLANO DE TESTES
 
@@ -486,9 +488,9 @@ Quadro 11 – Tipos de teste e situação da validação
 | Integração | Aplicação, SQLite e PaymentMock, incluindo falha do gateway em TS16. Executado. |
 | Sistema | TS01 a TS18 sobre o recorte local. Os pedidos passam por HTTP. TS14 também recria o serviço e TS18 consulta diretamente a regra. UI01 a UI04 completam o fluxo com navegador. |
 | Regressão | Reexecução da suíte, RG01 a RG04 e UI07 a UI18 após as correções de execução e recuperação. Executado. |
-| Aceitação UAT | Representantes de cliente e operação conferem pedido, valor, pontos e retirada. Planejado. |
+| Aceitação UAT | Aceitação com representantes do cliente e da operação. Piloto e UAT completo pendentes (seção 4.3.2). |
 | Usabilidade | Observação de dez participantes, com registro de tempo, conclusão e dificuldades. Planejado. |
-| Desempenho | Carga local com 200 pedidos e dez threads. Executado. Estresse progressivo até degradação e recuperação: planejado. |
+| Desempenho | EV02: carga local executada (200 pedidos, 10 threads). Estresse acadêmico: Planejado / Não executado (seção 4.3.3). |
 | Segurança | Isolamento de consulta, sessão local, campos extras e entradas indevidas. Executado no recorte, sem constituir auditoria completa. |
 | Responsividade em telas móveis | Google Chrome em 360, 390 e 768 px, com verificação de rolagem horizontal e controles de toque. Executado. Aparelhos físicos pendentes. |
 
@@ -584,7 +586,7 @@ PR12 provoca uma falha ao registrar o evento de confirmação. O pedido deve con
 
 ## 4.3 Validações complementares e humanas
 
-Concorrência e segurança foram verificadas no ambiente local. A aceitação por participantes e o estresse prolongado seguem os protocolos abaixo e ainda dependem de execução.
+Concorrência, segurança e carga foram verificadas no ambiente local. O diagnóstico exploratório também foi executado. A aceitação com participantes e o procedimento acadêmico de estresse seguem pendentes.
 
 ### 4.3.1 Concorrência e segurança
 
@@ -598,7 +600,7 @@ API09 interrompe a conexão durante a resposta, depois de o pedido ser gravado. 
 
 ### 4.3.2 UAT01 Protocolo de aceitação e usabilidade
 
-**Situação:** planejado. O protocolo prevê dez participantes adultos, com perfis de cliente e operação. Antes da tarefa, o moderador deverá explicar a finalidade da sessão e o uso de dados fictícios. Cada participante deverá selecionar a unidade, montar o pedido indicado, aplicar o cupom, conferir o total e interpretar uma confirmação ou pendência. Ainda não houve participação de funcionários reais ou de outros usuários.
+**Situação.** Piloto e UAT01 completo pendentes. O protocolo prevê dez participantes adultos, com perfis de cliente e operação. O moderador explicará a finalidade da sessão e o uso de dados fictícios. A tarefa inclui selecionar a unidade, montar o pedido, aplicar o cupom, conferir o total e interpretar a confirmação ou a pendência.
 
 O registro de cada sessão deverá conter código anônimo, canal, dispositivo, duração, conclusão sem ajuda, dificuldades e nota de satisfação de 1 a 5. A meta é que pelo menos nove participantes concluam a tarefa em até 120 segundos. O indicador de satisfação é a proporção de notas 4 ou 5 entre as respostas válidas. A meta é de 85%. A amostra de dez pessoas permite uma avaliação exploratória. Seus resultados não representam toda a rede.
 
@@ -606,7 +608,11 @@ O registro de cada sessão deverá conter código anônimo, canal, dispositivo, 
 
 ### 4.3.3 Estresse e recuperação
 
-O ensaio deverá ocorrer em ambiente dedicado, com etapas de 10, 20 e 50 clientes concorrentes, cada uma com cinco minutos. A coleta incluirá p95, erros técnicos, bloqueios e uso de recursos. Se os limites forem ultrapassados ou o ambiente ficar saturado, a etapa deve ser encerrada e a carga reduzida. A recuperação deve ser observada por cinco minutos. O procedimento ainda não foi executado. CC02 verifica uma disputa específica de estoque e não fornece a observação prolongada prevista neste ensaio.
+**Procedimento acadêmico.** Planejado / Não executado. Em ambiente dedicado, estão previstas etapas de 10, 20 e 50 clientes concorrentes por cinco minutos cada, seguidas de cinco minutos de observação da recuperação. A coleta incluirá p95, erros técnicos, bloqueios e uso de recursos. Se os limites forem ultrapassados ou houver saturação, a etapa deverá ser encerrada e a carga reduzida.
+
+**Verificações locais executadas.** EV02 confirmou 200 pedidos com 10 threads (média de 61,121 ms e p95 de 149,676 ms). Em CC02, cinquenta pedidos disputaram dez unidades de estoque, com dez confirmações e quarenta rejeições esperadas.
+
+**Ensaio exploratório de 26/11/2026.** Com apoio do Codex, a API local passou pela mesma sequência de carga e recuperação, com pagamento simulado e gerador e servidor no mesmo processo. As três etapas somaram 23.691 pedidos bem-sucedidos. A recuperação teve 60 checagens e um novo pedido confirmado. O registro consta na Planilha de Métricas e em Diagnostico_Tecnico_IA/resumo.json.
 
 ### 4.3.4 Recuperação e conclusão pela interface
 
@@ -622,16 +628,16 @@ UI17 recarrega a página enquanto o envio ainda está em andamento e exige a rec
 
 # 5 PLANILHA DE MÉTRICAS
 
-O Quadro 12 reúne os seis indicadores, suas definições, metas e resultados. Disponibilidade e satisfação ficam sem valor numérico até a coleta. A planilha registra a situação como “Não medido”.
+O Quadro 12 reúne seis indicadores. A disponibilidade mensal da API e a satisfação constam como “Não medido”. **Gestão de consentimento.** Pendente (não implementado no protótipo).
 
 Quadro 12 – Indicadores, metas e resultados
 
 | Indicador | Definição e resultado | Meta e decisão |
 |---|---|---|
-| Defeitos em aberto | Defeitos conhecidos em aberto / versões avaliadas: 0/1 na revisão 0.5. D01 corrigido. Ajustes de execução concluídos. | Zero defeito crítico aberto para demonstração. Contagem não prova ausência de defeitos desconhecidos. |
+| Defeitos em aberto | 0 defeitos críticos conhecidos em aberto na revisão 0.5. D01 corrigido. | Meta de zero críticos em aberto. Histórico por versão na Tabela 1 (p. 37). |
 | Cobertura de testes | RF com ao menos um cenário automatizado / RF do recorte: 8/8 = 100%. | 100% dos oito RF. Ampliar critérios quando o escopo crescer. Não é cobertura de código. |
-| Tempo de resposta | Média: 61,121 ms. p95: 149,676 ms. 200 pedidos locais. | Média e p95 abaixo de 2.000 ms. Atende nesta execução local. |
-| Disponibilidade | Verificações com serviço disponível / verificações previstas no mês. Não medido. | Pelo menos 99,5%. Implantar monitoramento externo antes da avaliação. |
+| Tempo de resposta | Média 61,121 ms, p95 149,676 ms. EV02: 200 pedidos, 10 threads. | Média e p95 abaixo de 2.000 ms. Atende nesta execução local. |
+| Disponibilidade mensal da API | RQ02 (EV06). Checagens com API disponível / previstas no mês. Não medido. | Pelo menos 99,5%. Uma checagem por minuto, com lacunas no denominador. |
 | Satisfação | Respostas 4 ou 5 / respostas válidas, escala de 1 a 5. Não medido. | Pelo menos 85%. Aplicar pesquisa após a tarefa de UAT. |
 | Tempo médio de correção | 0,335 hora entre falha e fechamento original de D01, n=1. Proxy local. | Até 24 h como meta proposta. Não representa histórico operacional. |
 
@@ -719,7 +725,21 @@ A revisão 0.5 corrigiu duas falhas nas requisições. Uma desconexão depois da
 
 O parecer é favorável ao uso do protótipo em demonstração local. Os cenários executados confirmaram os cálculos e as alterações de estado previstas, incluindo falhas de pagamento, restrições de acesso e reenvio da mesma solicitação.
 
-A liberação comercial ainda depende de disponibilidade mensal, avaliação com pessoas e aparelhos físicos, estresse prolongado, autenticação real e conciliação automática com o provedor de pagamento. A resolução manual da pendência nesta versão é uma simulação. A proteção de dados também exige controles de produção além da minimização aplicada à demonstração. O resultado obtido permite avançar nessas validações, sem tratar a aprovação da suíte como garantia para situações que ela ainda não cobre.
+Estão pendentes o piloto e o UAT01 completo, a avaliação em aparelhos físicos e o procedimento acadêmico de estresse em ambiente dedicado (seção 4.3.3). A liberação comercial também depende da disponibilidade mensal, da autenticação real, da conciliação automática com o provedor de pagamento e dos controles de proteção de dados. A resolução manual da pendência integra a demonstração com pagamento simulado.
+
+Tabela 1 – Defeitos por versão
+
+| Ciclo | Registro de defeitos e verificação |
+|---|---|
+| Execução inicial (EV07) | 1 defeito confirmado (D01). Conexões SQLite permaneceram abertas no Windows. Houve 26 erros de execução em 34 testes. A correção original levou 0,335 h. |
+| Revisão 0.4 | Ajustes de recuperação e interface. Total de defeitos registrados não apurado. |
+| Revisão 0.5 | Correções de desconexão e Content-Length. Sem reincidência registrada de D01 (54 testes em Python e 18 no navegador aprovados). Zero críticos conhecidos em aberto. Total de defeitos registrados não apurado. |
+
+Dados de EV01, EV03, EV07 e EV08.
+
+**Amostra da página pública.** Em 26/11/2026, 16 de 16 checagens (100%) passaram em 15 minutos, com apoio do Codex (janela_pagina_publica.csv). A disponibilidade mensal da API segue como “Não medido” em RQ02 (EV06).
+
+**Gestão de consentimento.** Pendente (não implementado no protótipo). Foram verificados o aviso de uso de dados fictícios e a fidelidade opcional desmarcada. Ver controles da seção 3.3.1.
 
 ## 6.3 Evidências da interface em computador
 
@@ -727,7 +747,7 @@ A identidade visual da Raízes do Nordeste aparece na página inicial e se mant�
 
 Figura 2 – Identidade visual da página do restaurante
 
-![Identidade visual](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/identidade_visual.png)
+![Identidade visual](Projeto_Qualidade_4992220/evidencias/identidade_visual.png)
 
 Fonte: captura do protótipo durante a verificação da interface (2026).
 
@@ -737,7 +757,7 @@ A tela de confirmação mostra o valor da compra e os pontos concedidos (Figura 
 
 Figura 3 – Confirmação do pedido e crédito de fidelidade
 
-![Confirmação do pedido](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/detalhe_confirmacao.png)
+![Confirmação do pedido](Projeto_Qualidade_4992220/evidencias/detalhe_confirmacao.png)
 
 Fonte: registro do teste UI01 na API local (2026).
 
@@ -749,7 +769,7 @@ Na largura de 390 pixels, o resumo reúne itens, desconto e total antes da confi
 
 Figura 4 – Resumo do pedido na interface móvel
 
-![Resumo móvel](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/resumo_mobile.png)
+![Resumo móvel](Projeto_Qualidade_4992220/evidencias/resumo_mobile.png)
 
 Fonte: captura do protótipo no navegador (2026).
 
@@ -759,7 +779,7 @@ O aviso de privacidade pode ser consultado na própria tela de pedido. A Figura 
 
 Figura 5 – Aviso de privacidade
 
-![Aviso de privacidade](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/aviso_privacidade.png)
+![Aviso de privacidade](Projeto_Qualidade_4992220/evidencias/aviso_privacidade.png)
 
 Fonte: registro do teste UI06 no navegador (2026).
 
@@ -840,16 +860,32 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
 **Prompts principais.** Os itens abaixo resumem e reformulam solicitações efetivamente registradas na conversa, preservando seu sentido. A lista é uma seleção das orientações principais:
 
-1. Analise o roteiro, os requisitos, as entregas e os critérios de avaliação.
-2. Formate o trabalho conforme as normas ABNT aplicáveis ao roteiro.
-3. Revise a ortografia, a gramática e a coerência, com linguagem clara e natural.
-4. Verifique os fluxos do restaurante e corrija as falhas de funcionamento.
-5. Revise o projeto e publique no GitHub os arquivos e as alterações pendentes.
+1. Atue como um revisor acadêmico e analista de projetos. Analise minuciosamente o roteiro fornecido abaixo e extraia:
+   1. Requisitos obrigatórios: O que precisa ser feito ou desenvolvido.
+   2. Entregáveis esperados: Formatos, arquivos e prazos exigidos.
+   3. Critérios de avaliação: O que terá maior peso na nota e como evitar penalizações.
 
-**Conteúdo aproveitado.** As contribuições abrangem o Resumo, o Abstract e as seções 1 a 7, incluindo requisitos, planos, métricas e análise de conformidade. Exemplos da redação preparada com assistência:
+   Apresente o resultado em tópicos estruturados e destaque qualquer ambiguidade ou ponto crítico de atenção.
+2. Atue como um especialista em normalização documental (ABNT). Ajuste a estrutura e a formatação do texto abaixo seguindo rigorosamente as normas ABNT vigentes (como NBR 14724 para trabalhos acadêmicos e NBR 6023 para referências), aplicando apenas as regras pertinentes ao escopo do roteiro fornecido.
+
+   Indique explicitamente o que foi alterado (margens, espaçamento, citações, referências, numeração de seções) e devolva o texto pronto para uso.
+3. Atue como um editor e revisor de textos profissional. Revise o conteúdo abaixo corrigindo erros de ortografia, gramática, pontuação e concordância. Aprimore a fluidez, a coesão e a coerência argumentativa para que a linguagem soe clara, natural e adequada ao público-alvo, sem alterar o sentido original das ideias.
+4. Atue como um engenheiro de QA (Garantia de Qualidade) e desenvolvedor sênior. Analise os fluxos operacionais e lógicos deste sistema de restaurante (ex.: pedidos, mesas, cozinha, estoque, pagamentos). Identifique gargalos, bugs, falhas de estado ou casos de borda não tratados.
+
+   Para cada falha encontrada:
+
+   1. Descreva o problema e o impacto no fluxo.
+   2. Apresente o código ou a lógica corrigida.
+5. Atue como um engenheiro de software DevOps. Faça uma revisão final na estrutura deste projeto antes do deploy/commit: verifique arquivos temporários desnecessários, dependências, .gitignore, exposição de chaves sensíveis e clareza do README.md.
+
+   Em seguida, forneça a sequência exata de comandos Git (status, add, commit seguindo Conventional Commits e push) para subir todas as alterações pendentes ao repositório no GitHub de forma segura.
+
+**Transparência no uso de ferramentas.** Durante a elaboração deste trabalho, a inteligência artificial auxiliou na preparação das primeiras versões do texto, na definição de requisitos e cenários de teste e na revisão da redação e da coesão do Resumo, do Abstract e das seções 1 a 7. Abaixo constam exemplos de passagens preparadas com essa assistência.
 
 1. Resumo: “A confirmação de uma compra precisa corresponder ao valor pago, ao estoque disponível e aos pontos de fidelidade concedidos.”
 2. Introdução: “Ao comprar dois baiões e um suco, o cliente espera conferir o valor, receber a confirmação e retirar os produtos na unidade escolhida.”
 3. Conclusão: “A avaliação da finalização do pedido mostrou como as regras de valor, pagamento, estoque e fidelidade dependem umas das outras.”
 
-Também houve aproveitamento do código da interface, do serviço de pedidos, do armazenamento, dos testes automatizados, dos iniciadores e dos guias. Os resultados quantitativos permanecem vinculados às evidências de execução do projeto.
+Em relação ao código-fonte, o apoio abrangeu a implementação e a revisão de rotinas da interface, do serviço de pedidos, do armazenamento e dos testes automatizados, além dos iniciadores e dos guias. A arquitetura e as regras de negócio estão descritas no relatório. Os resultados quantitativos permanecem vinculados às evidências de execução do projeto.
+
+O Codex auxiliou na execução do ensaio exploratório local de 26/11/2026 e na revisão de consistência dos registros de carga, estresse e recuperação na Planilha de Métricas e nas seções 4.3, 5 e 6 do relatório.
