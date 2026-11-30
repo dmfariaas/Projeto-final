@@ -878,12 +878,10 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
    Em seguida, forneça a sequência exata de comandos Git (status, add, commit seguindo Conventional Commits e push) para subir todas as alterações pendentes ao repositório no GitHub de forma segura.
 
-**Trechos aproveitados.** ChatGPT e Codex apoiaram o Resumo, o Abstract e as seções 1 a 7. Os exemplos abaixo mostram trechos da versão revisada.
+**Trechos aproveitados.** O ChatGPT e o Codex apoiaram a revisão do Resumo, do Abstract e das seções 1 a 7, de onde saíram trechos como:
 
 1. Resumo: “A finalização de pedidos em aplicativo, web, totem, balcão e retirada exige que o valor confirmado, o estoque e os pontos de fidelidade permaneçam consistentes quando o pagamento fica sem resposta ou a solicitação é reenviada.”
 2. Introdução: “No cenário de dois baiões e um suco, o cupom RAIZES10 reduz o total para R$ 52,20.”
 3. Conclusão: “No cenário de referência, a aplicação do cupom levou o total a R$ 52,20.”
 
-No código, o apoio abrangeu interface, serviço de pedidos, armazenamento, testes automatizados, iniciadores e guias. Os resultados de execução estão vinculados aos registros do projeto.
-
-O Codex auxiliou na execução do ensaio exploratório local de 26/11/2026 e na conferência dos registros de carga, estresse e recuperação na Planilha de Métricas e nas seções 4.3, 5 e 6 do relatório.
+No código, o apoio entrou na interface, no serviço de pedidos, no armazenamento, nos testes automatizados, nos iniciadores e nos guias, com os resultados amarrados aos registros do projeto. O Codex também ajudou no ensaio exploratório local (26/11/2026) e na conferência dos dados de carga, estresse e recuperação na Planilha de Métricas e nas seções 4.3, 5 e 6.
