@@ -36,13 +36,13 @@ Professor: Me. Rodrigo Nascimento.
 
 # RESUMO
 
-A confirmação de uma compra precisa corresponder ao valor pago, ao estoque disponível e aos pontos de fidelidade concedidos. Este trabalho examina essa relação no fluxo de finalização de pedidos da rede fictícia Raízes do Nordeste, considerando os canais aplicativo, web, totem, balcão e retirada. A proposta reúne oito requisitos funcionais e oito requisitos de qualidade, com critérios de aceitação, arquitetura em camadas, análise de riscos e testes ligados às respectivas evidências. Para verificar as regras, foi utilizado um protótipo web local com banco SQLite e respostas de pagamento simuladas. Foram aprovados 72 testes automatizados: 54 em Python e 18 no navegador. No teste de carga com 200 pedidos e dez tarefas concorrentes, o tempo médio de resposta foi de 61,121 ms, com percentil 95 de 149,676 ms. As verificações confirmaram os cálculos, o isolamento de estoque entre unidades, as restrições de acesso nos casos definidos e a prevenção de efeitos duplicados quando a mesma chave é reenviada. A execução inicial revelou uma falha no fechamento de conexões SQLite, registrada como D01 e corrigida antes do reteste. Os tempos correspondem ao ambiente de teste local, sem comunicação com um provedor de pagamento. Ainda faltam avaliar a disponibilidade mensal, a satisfação dos usuários e o aceite do negócio, além de testar em aparelhos físicos e sob estresse prolongado. O protótipo permite demonstrar as regras e repetir os testes. Sua aplicação comercial depende dessas validações e das integrações previstas.
+Se a confirmação não aparece na tela e o cliente envia o pedido de novo, a compra deve manter o mesmo valor, uma única baixa de estoque e um único crédito de pontos quando houver fidelidade. Para verificar esse comportamento, o projeto usa um protótipo web da rede fictícia Raízes do Nordeste com SQLite e pagamento simulado. Na rodada inicial, um defeito no fechamento das conexões SQLite no Windows (D01) provocou 26 erros de execução. Após a correção, passaram 54 testes em Python e 18 no navegador. Os casos verificaram os cálculos, a separação de estoque entre unidades, o acesso e a prevenção de duplicidade no reenvio. A carga local de 200 pedidos com dez threads teve tempo médio de 61,121 ms e p95 de 149,676 ms. Para uso comercial, ainda faltam integração com serviços reais, medição mensal da disponibilidade, testes com usuários e aparelhos físicos e o procedimento acadêmico de estresse em ambiente dedicado.
 
 **Palavras-chave:** qualidade de software; pedidos; rastreabilidade; testes; franquias.
 
 # ABSTRACT
 
-An order confirmation should match the amount paid, the available stock, and the loyalty points awarded. This study examines that relationship during checkout across five channels at the fictional Raízes do Nordeste restaurant chain: app, web, kiosk, counter, and pickup. The proposal defines eight functional and eight quality requirements, with acceptance criteria, a layered architecture, risk analysis, and tests linked to their evidence. A local web prototype with a SQLite database and simulated payment responses was used to check the rules. All 72 automated tests passed: 54 in Python and 18 in the browser. A workload of 200 orders, sent by ten concurrent workers, produced an average response time of 61.121 ms and a 95th percentile of 149.676 ms. The checks confirmed calculations, stock separation between locations, access restrictions in the defined cases, and prevention of duplicate effects when the same request key is reused. The initial execution revealed a SQLite connection-closing defect, recorded as D01 and corrected before retesting. These response times reflect the local test setup, which did not connect to a payment provider. Monthly availability, user satisfaction, and business acceptance still need assessment. Testing on physical devices and under sustained stress is also pending. The prototype supports demonstrations and repeatable testing. Commercial use depends on those assessments and the planned integrations.
+If confirmation fails to appear and the customer resends the order, the purchase should keep the same total, reduce stock only once, and award points only once if the customer opted into the loyalty program. The project tests this behavior in a web prototype for the fictional Raízes do Nordeste restaurant chain, using SQLite and simulated payments. In the first run, a defect in the way SQLite connections closed on Windows (D01) caused 26 execution errors. After the fix, 54 Python tests and 18 browser tests passed. They covered order totals, stock separation across locations, access controls, and duplicate prevention on retries. In a local load test of 200 orders with ten threads, the mean response time was 61.121 ms and the p95 was 149.676 ms. Commercial use still requires integration with live services, monthly availability monitoring, testing with users and physical devices, and the planned stress test in a dedicated environment.
 
 **Keywords:** software quality; orders; traceability; testing; franchises.
 
@@ -61,18 +61,18 @@ An order confirmation should match the amount paid, the available stock, and the
   - 2.2 Operação multicanal – p. 10
     - 2.2.1 Partes interessadas – p. 11
     - 2.2.2 Prioridades – p. 11
-  - 2.3 Requisitos funcionais – p. 12
+  - 2.3 Requisitos funcionais – p. 11
     - 2.3.1 Regras complementares – p. 12
-  - 2.4 Requisitos de qualidade – p. 13
+  - 2.4 Requisitos de qualidade – p. 12
     - 2.4.1 RQ01 Desempenho no ambiente local – p. 13
     - 2.4.2 RQ02 Disponibilidade operacional – p. 13
     - 2.4.3 RQ03 Controle de acesso e minimização – p. 13
-    - 2.4.4 RQ04 Uso em dispositivos móveis – p. 14
-    - 2.4.5 RQ05 Consistência e confiabilidade – p. 14
+    - 2.4.4 RQ04 Uso em dispositivos móveis – p. 13
+    - 2.4.5 RQ05 Consistência e confiabilidade – p. 13
     - 2.4.6 RQ06 Observação do resultado – p. 14
-    - 2.4.7 RQ07 Concorrência e preservação de estoque – p. 15
-    - 2.4.8 RQ08 Testabilidade e manutenção – p. 15
-    - 2.4.9 Justificativa das metas – p. 15
+    - 2.4.7 RQ07 Concorrência e preservação de estoque – p. 14
+    - 2.4.8 RQ08 Testabilidade e manutenção – p. 14
+    - 2.4.9 Justificativa das metas – p. 14
   - 2.5 Arquitetura e pontos de teste – p. 15
     - 2.5.1 Decisões e consequências – p. 16
   - 2.6 Caso de uso e estados do pedido – p. 17
@@ -109,9 +109,9 @@ An order confirmation should match the amount paid, the available stock, and the
     - 4.2.18 PR01 a PR12 Resolução de pendências – p. 29
   - 4.3 Validações complementares e humanas – p. 30
     - 4.3.1 Concorrência e segurança – p. 30
-    - 4.3.2 UAT01 Protocolo de aceitação e usabilidade – p. 31
+    - 4.3.2 UAT01 Protocolo de aceitação e usabilidade – p. 30
     - 4.3.3 Estresse e recuperação – p. 31
-    - 4.3.4 Recuperação e conclusão pela interface – p. 32
+    - 4.3.4 Recuperação e conclusão pela interface – p. 31
 - 5 PLANILHA DE MÉTRICAS – p. 33
   - 5.1 Coleta e responsabilidade – p. 33
 - 6 RELATÓRIO FINAL DE CONFORMIDADE – p. 34
@@ -132,17 +132,17 @@ An order confirmation should match the amount paid, the available stock, and the
 
 # 1 INTRODUÇÃO
 
-Ao comprar dois baiões e um suco, o cliente espera conferir o valor, receber a confirmação e retirar os produtos na unidade escolhida. Para concluir essa compra, o sistema precisa aplicar o desconto, verificar o estoque, interpretar a resposta do pagamento e, quando solicitado, conceder pontos. Essas etapas dependem umas das outras: uma falha de comunicação ou um segundo clique não pode gerar outra compra nem alterar os saldos novamente.
+Quem compra dois baiões e um suco com o cupom RAIZES10 espera pagar R$ 52,20 e retirar o pedido na unidade escolhida. Se ativou a fidelidade, recebe 52 pontos. Se a confirmação falhar na tela, é natural tentar de novo. O sistema precisa recuperar a compra já registrada sem descontar estoque ou conceder pontos pela segunda vez.
 
-O projeto analisa esse fluxo na rede fictícia Raízes do Nordeste, com foco em falhas e reenvios durante a compra. Entre elas estão o esgotamento do estoque durante o pedido, a falta de resposta do pagamento e o reenvio de uma solicitação. Para cada situação, o projeto reúne requisitos, testes e registros que permitem conferir os resultados.
+Esse risco definiu o recorte do projeto. Os testes abordam a falta de resposta do pagamento, a disputa pelo mesmo estoque e o reenvio da compra. A indicação que aparece na tela é conferida com o registro do pedido e com os saldos.
 
-O trabalho reúne os cinco componentes solicitados no roteiro da disciplina Projeto Multidisciplinar, Trilha de Qualidade de Software: Documento de Requisitos, Plano de Qualidade, Plano de Testes, Planilha de Métricas e Relatório Final de Conformidade (Nascimento, 2026). Esses componentes ligam cada regra ao resultado do teste correspondente.
+O roteiro da disciplina prevê cinco componentes para registrar esse percurso: Documento de Requisitos, Plano de Qualidade, Plano de Testes, Planilha de Métricas e Relatório Final de Conformidade (Nascimento, 2026). Juntos, eles ligam as regras a seus testes e aos resultados disponíveis.
 
 **Demonstração online:** https://dmfariaas.github.io/raizes-do-nordeste/
 
 ## 1.1 Objetivo geral
 
-Definir e avaliar uma estratégia de qualidade para a finalização de pedidos nos cinco canais da rede, com foco na consistência entre valores, pagamento, estoque e fidelidade, e identificar as condições necessárias para uma implantação real.
+Definir e avaliar uma estratégia de qualidade para concluir pedidos nos cinco canais, verificar a consistência entre valor, pagamento, estoque e fidelidade e identificar as condições de implantação.
 
 ## 1.2 Objetivos específicos
 
@@ -154,13 +154,13 @@ Definir e avaliar uma estratégia de qualidade para a finalização de pedidos n
 
 ## 1.3 Referencial adotado
 
-Para selecionar os atributos de qualidade, o projeto tomou como referência a apresentação pública do modelo ISO/IEC 25010:2023, da International Organization for Standardization (ISO). A consulta ajudou a organizar os requisitos, mas não incluiu uma auditoria da norma completa nem um processo de certificação (ISO, 2023).
+A apresentação pública do modelo ISO/IEC 25010:2023 orientou a escolha dos aspectos observados nos testes, como desempenho, confiabilidade, segurança e uso da interface. A consulta serviu para estruturar os requisitos do protótipo (ISO, 2023).
 
-Para organizar os testes e relacioná-los aos requisitos, resultados e defeitos, foi utilizado o programa Certified Tester Foundation Level (CTFL), versão 4.0.1, do International Software Testing Qualifications Board. A rastreabilidade entre esses registros segue a orientação da seção 1.4.4 do programa (ISTQB, 2024). As metas de tempo de resposta e disponibilidade foram definidas para este projeto e precisam ser revistos diante das condições de uma operação real.
+A seção 1.4.4 do programa Certified Tester Foundation Level (CTFL), versão 4.0.1, orientou o vínculo entre cada requisito, seus testes, os resultados e os defeitos encontrados (ISTQB, 2024). As metas de tempo de resposta e disponibilidade foram escolhidas para o projeto e precisam ser revistas diante das condições de uma operação real.
 
 ## 1.4 Natureza das evidências
 
-Os testes usam respostas de pagamento controladas para verificar as regras do pedido. Seus resultados descrevem o comportamento do protótipo nessas condições. A integração com um provedor real de pagamento ainda precisa ser avaliada. O Quadro 1 distingue os testes executados, os elementos simulados e as atividades planejadas.
+Com pagamento simulado, é possível repetir uma recusa ou a ausência de resposta e conferir os saldos a cada tentativa. A integração com um provedor real exige verificação própria. O Quadro 1 distingue os testes com registro de execução, as condições simuladas e os procedimentos planejados.
 
 Quadro 1 – Classificação das evidências
 
@@ -174,15 +174,15 @@ Fonte: especificação e registros de verificação do projeto (2026).
 
 # 2 DOCUMENTO DE REQUISITOS
 
-Este documento define as regras de finalização do pedido e os critérios usados para verificá-las. O escopo descreve o que o protótipo oferece, e os requisitos especificam o comportamento esperado. A arquitetura e o caso de uso mostram como pagamento, estoque e fidelidade se relacionam.
+Ao fechar uma compra, a mensagem exibida ao cliente deve corresponder ao pedido gravado, à baixa no estoque da unidade e aos pontos concedidos. Os requisitos definem essas relações e os critérios para verificá-las no protótipo.
 
 ## 2.1 Escopo e premissas
 
-O estudo concentra-se no fechamento da compra. Os testes utilizam um cardápio pequeno, duas unidades e respostas de pagamento controladas, de modo que seja possível repetir as entradas e conferir os saldos. As premissas a seguir definem essas condições e os limites da versão avaliada.
+A avaliação acompanha a compra da escolha da unidade até o resultado do pagamento. O cardápio de três itens, as duas unidades e as respostas controladas permitem repetir as tentativas e conferir os saldos.
 
 ### 2.1.1 Funcionalidade escolhida
 
-**Finalizar pedido com pagamento simulado e atualização consistente de estoque e fidelidade.** A escolha permite avaliar, em uma mesma compra, o cálculo dos valores, a resposta da integração, os saldos e a mensagem recebida pelo cliente. Uma tela pode mostrar o total correto e, ainda assim, ocultar um erro no banco: se o reenvio causar uma segunda baixa de estoque, a regra foi descumprida. Por isso, a verificação acompanha tanto a resposta exibida quanto os registros alterados.
+**Finalizar um pedido com pagamento simulado.** Um reenvio pode manter o total correto na tela e ainda provocar duas baixas de estoque. Para detectar esse tipo de falha, os testes comparam o valor e o estado exibidos ao cliente com o pedido, o estoque e os pontos registrados no banco.
 
 O Quadro 2 apresenta os limites do protótipo.
 
@@ -201,17 +201,17 @@ Fonte: especificação e registros de verificação do projeto (2026).
 
 ### 2.1.2 Premissas de negócio
 
-O cardápio de teste tem baião a R$ 25,00, tapioca a R$ 12,00 e suco a R$ 8,00. Esses preços e a promoção foram propostos para o estudo e não representam uma empresa real. A adesão à fidelidade é opcional: cada real inteiro do total confirmado corresponde a um ponto. Cancelamentos, estornos, expiração de pontos e administração de promoções ficam para outra versão.
+O baião custa R$ 25,00, a tapioca R$ 12,00 e o suco R$ 8,00 no cardápio fictício. Se o cliente aderir à fidelidade, recebe um ponto por real inteiro do total confirmado. Cancelamento, estorno, validade de pontos e administração de promoções ficam para outra versão.
 
-Os testes isolados começam com dez unidades de cada produto. A demonstração começa com cem unidades e o teste de carga, com dez mil. Cada ambiente utiliza um banco próprio. Assim, uma compra feita durante a demonstração não altera o saldo usado para conferir um teste.
+Os testes isolados usam dez unidades de cada produto. A demonstração usa cem, e o teste de carga, dez mil. Cada execução tem banco próprio, de modo que um pedido feito na demonstração não mude o saldo esperado pelos testes automatizados.
 
 ### 2.1.3 Fora do escopo
 
-O projeto não implementa o sistema completo da rede. Pagamento real, produção comercial, logística, marketing, infraestrutura física e suporte pós-implantação ficam fora do escopo. O servidor atende apenas no endereço local do computador. Este PDF reúne as telas e os resultados essenciais da avaliação. Os arquivos de execução permitem reproduzir a demonstração localmente.
+O protótipo cobre o fluxo de compra descrito no Quadro 2. Integrações de pagamento, logística e marketing, instalações físicas e suporte comercial ficam fora desse recorte. O servidor da versão avaliada atende no próprio computador. Os scripts do pacote permitem repetir a demonstração.
 
 ## 2.2 Operação multicanal
 
-Os cinco canais compartilham as regras do pedido, mas apresentam condições de uso distintas. Uma interrupção no celular e o encerramento de uma sessão em equipamento compartilhado, por exemplo, exigem cuidados próprios. O Quadro 3 reúne essas diferenças operacionais.
+O cálculo da compra e a atualização dos saldos são comuns aos cinco canais. As condições de uso variam. No celular, o pedido pode ser interrompido pela conexão. No totem, a sessão precisa ser limpa para o próximo cliente. O Quadro 3 registra essas diferenças.
 
 Quadro 3 – Características dos canais de atendimento
 
@@ -225,21 +225,21 @@ Quadro 3 – Características dos canais de atendimento
 
 Fonte: especificação e registros de verificação do projeto (2026).
 
-No protótipo, o canal é registrado no pedido e todos os canais seguem as mesmas regras de negócio. O ciclo completo de retirada, a sessão de totem, o aplicativo nativo e a autenticação de operador ainda precisam ser implementados. A especificação e o plano de aceitação registram as particularidades desses fluxos.
+A API grava o canal junto ao pedido e aplica as mesmas regras de negócio em todos eles. O ciclo completo de retirada, a limpeza da sessão do totem, o aplicativo nativo e a autenticação de operadores estão previstos na especificação e no plano de aceitação.
 
 ### 2.2.1 Partes interessadas
 
-O cliente precisa conferir o preço, entender o resultado do pagamento e ter suas informações protegidas. A equipe da unidade deve conseguir identificar os pedidos da própria unidade e verificar se há estoque para atendê-los. Para a gestão, regras uniformes e indicadores ajudam a localizar problemas entre unidades. A equipe técnica, por sua vez, depende de registros que permitam reproduzir defeitos e avaliar as correções.
+Quem compra precisa conferir o valor, entender o pagamento e ter seus dados protegidos. Na unidade, a equipe deve localizar os próprios pedidos e conferir o estoque antes do preparo. A gestão usa regras e indicadores comuns para comparar unidades. Para a equipe técnica, os registros ajudam a reproduzir problemas e confirmar correções.
 
 ### 2.2.2 Prioridades
 
-O impacto na operação orienta a ordem de prioridade. Impedir pedidos duplicados, preservar estoque e pontos diante de falhas e limitar consultas ao ator autorizado são as prioridades. A clareza da interface, o desempenho e o acompanhamento do fluxo vêm em seguida, pois ajudam a usar e observar essas regras com segurança.
+Uma segunda baixa de estoque ou um pedido visível para a pessoa errada têm efeito direto na operação. Por isso, preservar os saldos, impedir duplicação e restringir consultas vêm primeiro. Clareza da tela, tempo de resposta e rastreabilidade ajudam a usar e verificar o fluxo.
 
-Em uma operação real, a falta de resposta do serviço de pagamento deixa incerto o resultado da cobrança. Na demonstração, o pedido permanece pendente até que seja escolhida uma aprovação ou recusa simulada. Essa escolha permite acompanhar a mudança de estado e seus efeitos, sem cobrança. A consulta automática a um provedor real e a conciliação comercial permanecem previstas para outra etapa.
+Quando o provedor deixa de responder, fica incerto se a cobrança foi processada. Na demonstração, a falta de resposta deixa o pedido em PENDENTE. A interface permite simular aprovação ou recusa e conferir o que muda no banco. A consulta ao provedor e a conciliação automática ficam para a implantação comercial.
 
 ## 2.3 Requisitos funcionais
 
-Os oito requisitos funcionais têm prioridade alta porque participam diretamente da finalização do pedido. As regras de negócio foram definidas para este estudo, já que o roteiro não apresenta um catálogo operacional completo. O Quadro 4 relaciona cada requisito a um critério de aceitação que pode ser conferido no protótipo.
+Os oito requisitos têm prioridade alta porque definem o que o fluxo precisa garantir ao receber, confirmar ou consultar uma compra. As regras foram propostas para o estudo. O Quadro 4 traz um critério de aceitação verificável para cada uma.
 
 Quadro 4 – Requisitos funcionais e critérios de aceitação
 
@@ -256,51 +256,51 @@ Quadro 4 – Requisitos funcionais e critérios de aceitação
 
 ### 2.3.1 Regras complementares
 
-O sistema armazena valores em centavos inteiros e arredonda o desconto ao centavo mais próximo. A chave que controla os reenvios aceita de 8 a 80 caracteres alfanuméricos, hífen ou sublinhado. O serviço associa essa chave ao cliente e à unidade, de modo que o mesmo valor de chave, usado em contextos distintos, não confunda os pedidos.
+O desconto é arredondado ao centavo, e todos os valores são armazenados como centavos inteiros para evitar imprecisão no cálculo. A chave de idempotência tem de 8 a 80 caracteres, entre letras, números, hífen e sublinhado. O serviço associa a chave ao cliente e à unidade.
 
 ## 2.4 Requisitos de qualidade
 
-O serviço de pedidos precisa responder em tempo aceitável, preservar os dados e permitir que suas regras sejam verificadas. Os requisitos de qualidade estabelecem metas, métodos de medição e critérios de aceitação para essas necessidades. Também indicam o alcance dos resultados disponíveis e as avaliações que ainda dependem de coleta.
+O valor correto é uma parte da avaliação. O serviço também precisa proteger os registros, manter os saldos sob concorrência e permitir que os testes sejam repetidos. As metas abaixo definem como verificar cada característica e indicam onde a coleta ainda está pendente.
 
 ### 2.4.1 RQ01 Desempenho no ambiente local
 
-A resposta do serviço é avaliada com 200 pedidos via HTTP local, dez threads (linhas de execução) e cinco requisições de aquecimento antes da coleta. **Meta:** média e p95 inferiores a 2.000 ms. **Medição:** tempo entre o envio e a leitura completa da resposta. **Aceitação:** todas as respostas esperadas confirmadas e os dois limites de tempo atendidos. **Evidência:** EV02. Essas condições definem a medição local. A meta não representa um acordo de serviço de produção.
+O ensaio EV02 mede 200 pedidos por HTTP local, em dez threads, depois de cinco chamadas de aquecimento. Cada tempo vai do envio à leitura completa da resposta. O critério exige todas as respostas esperadas e média e p95 abaixo de 2.000 ms. A meta vale para a carga local.
 
 ### 2.4.2 RQ02 Disponibilidade operacional
 
-**Meta proposta:** disponibilidade mensal de pelo menos 99,5%, com manutenção planejada incluída no denominador. A medição exige um monitor externo que verifique o estado do serviço uma vez por minuto. **Aceitação:** dividir as verificações que confirmam o serviço disponível pelo total de verificações previstas no mês. O resultado deve atingir a meta. As lacunas de monitoramento permanecem no denominador e devem ser relatadas. **Situação:** não medida, pois ainda não há uma implantação observada durante um mês. **Evidência prevista:** EV06.
+Para apurar a meta de 99,5% ao mês, um monitor externo deve consultar a API uma vez por minuto. O cálculo divide as respostas disponíveis pelas checagens previstas no mês, contando manutenções e lacunas de coleta no denominador. As lacunas também devem ser registradas. **Situação.** Não medido. EV06 prevê a série de um mês completo.
 
 ### 2.4.3 RQ03 Controle de acesso e minimização
 
-**Meta:** negar 100% das consultas indevidas da suíte definida e rejeitar 100% dos pedidos com campos pessoais não previstos. Os casos SE01, SE02, API02 e API04 verificam esse comportamento, com respostas 403, 401 ou 422, conforme a situação. **Aceitação:** nenhuma divulgação de pedido a quem não tem autorização e nenhuma criação de pedido com campos proibidos. **Evidência:** EV01. A verificação utiliza uma sessão local de demonstração. A autenticação comercial ainda precisa ser desenvolvida.
+Nos casos SE01, SE02, API02 e API04, a API deve bloquear todas as consultas indevidas e rejeitar todo pedido que inclua campos pessoais fora do previsto. Os retornos são HTTP 401, 403 ou 422, conforme o caso. O EV01 registra os testes com sessão de demonstração. A autenticação comercial segue pendente.
 
 ### 2.4.4 RQ04 Uso em dispositivos móveis
 
-A avaliação considera o espaço disponível na tela e a execução da tarefa pelos participantes. **Meta de interface:** ausência de rolagem horizontal em larguras de 360, 390 e 768 pixels, com controles de quantidade de ao menos 44 por 44 pixels. **Meta de uso:** pelo menos 9 de 10 participantes concluírem um pedido em até 120 segundos, sem intervenção do moderador. **Medição:** UI05 para o layout e UAT01 para o teste com participantes. O layout foi verificado em navegador redimensionado. A meta com participantes ainda não foi medida. **Evidências:** EV03 e EV05, respectivamente.
+O teste UI05 (EV03) conferiu a interface em 360, 390 e 768 pixels. O critério exige ausência de rolagem horizontal e controles de quantidade de pelo menos 44 por 44 pixels. O teste com pessoas segue pendente. Em UAT01 (EV05 prevista), ao menos 9 de 10 participantes devem concluir a compra em até 120 segundos, sem ajuda do moderador.
 
 ### 2.4.5 RQ05 Consistência e confiabilidade
 
-**Meta:** nenhum pedido, baixa de estoque ou crédito duplicado nas repetições testadas. Também não deve haver baixa ou crédito enquanto o pedido estiver recusado ou pendente, nem quando ocorrer erro de integração. TS02 a TS07, TS15, TS16, CC01 e os cenários PR conferem os efeitos no banco. **Aceitação:** correspondência exata entre o estado esperado e os registros encontrados, inclusive após resolver uma pendência. **Evidência:** EV01. Os resultados se limitam ao banco local e ao gateway simulado.
+Um reenvio deve recuperar a compra sem criar outro pedido, baixar estoque ou creditar pontos de novo. Recusas, pendências e erros de integração preservam os saldos. TS02 a TS07, TS15, TS16, CC01 e os cenários PR comparam os saldos e estados esperados aos registros do SQLite, inclusive após a resolução simulada. A evidência está em EV01.
 
 ### 2.4.6 RQ06 Observação do resultado
 
-Os eventos registram a criação do pedido e as mudanças de estado. **Meta:** registrar um evento na criação e outro somente quando uma pendência muda efetivamente para CONFIRMADO ou RECUSADO. Repetições da criação ou da decisão não acrescentam eventos. O registro deve conter apenas sequência, código do pedido, unidade, estado e instante. **Medição:** TS04, TS17 e cenários PR de resolução. **Aceitação:** contagem e conjunto de campos iguais aos especificados. **Evidência:** EV01. Em produção, identificadores vinculáveis a pessoas podem ser dados pessoais. Retirar o nome, por si só, não comprova anonimização.
+A criação do pedido gera um evento. Quando uma pendência passa a CONFIRMADO ou RECUSADO, a mudança gera outro. Reenviar a compra ou a decisão preserva essa contagem. Os casos TS04, TS17 e PR conferem a quantidade de eventos e seus campos: sequência, código do pedido, unidade, estado e instante (EV01). Em produção, um código vinculável a uma pessoa pode ser dado pessoal.
 
 ### 2.4.7 RQ07 Concorrência e preservação de estoque
 
-A disputa pelo mesmo estoque precisa produzir um resultado previsível. **Meta:** entre cinquenta pedidos executados por vinte threads para dez unidades disponíveis, confirmar exatamente dez e rejeitar quarenta por falta de estoque, sem saldo negativo. Em cinquenta repetições de uma mesma chave, deve ser criado exatamente um pedido. **Medição:** CC01 e CC02. **Aceitação:** contagens exatas e nenhum erro técnico inesperado. **Evidência:** EV01. O ensaio verifica esse volume de concorrência. A escalabilidade horizontal ainda é uma proposta.
+No CC02, cinquenta pedidos em vinte threads disputam dez unidades. Devem ocorrer dez confirmações e quarenta rejeições por falta de estoque, sem saldo negativo. No CC01, cinquenta reenvios da mesma chave devem resultar em um pedido. A meta exige essas contagens e zero erros técnicos (EV01). A escala horizontal permanece como proposta.
 
 ### 2.4.8 RQ08 Testabilidade e manutenção
 
-**Meta:** associar ao menos um cenário automatizado a cada um dos oito RF e permitir que a suíte seja repetida com banco novo, sem depender de serviço externo. A medição divide os oito RF cobertos pelos oito RF especificados e apresenta o mapeamento dos casos. **Aceitação:** cobertura funcional de 100% e execução bem-sucedida na versão identificada. **Evidências:** EV01, EV03 e EV04. O indicador verifica a presença de testes por requisito, sem medir linhas, ramos ou todas as combinações de regras.
+Cada um dos oito requisitos funcionais deve ter ao menos um teste automatizado, e a suíte precisa rodar com banco novo e sem serviços externos. O indicador divide os requisitos que têm teste pelos oito definidos. A meta é chegar a 100% de cobertura funcional e repetir a suíte na versão identificada (EV01, EV03 e EV04). Essa medida cobre requisitos. Linhas e ramos de código exigem outra métrica.
 
 ### 2.4.9 Justificativa das metas
 
-Um único pedido duplicado ou um saldo negativo já descumpre as regras de consistência. Por isso, essas metas adotam tolerância zero. Os limites de tempo e disponibilidade são referências iniciais baseadas nos exemplos do roteiro. Antes de aplicá-los a uma operação real, será necessário revê-los conforme a carga e a infraestrutura disponíveis. Os resultados medidos e as metas ainda não avaliadas são identificados separadamente no relatório.
+Para consistência, basta uma baixa indevida ou um pedido duplicado para quebrar a regra. As metas de tempo e disponibilidade partem dos exemplos do roteiro e precisam ser revistas com a carga e a infraestrutura de uma operação comercial.
 
 ## 2.5 Arquitetura e pontos de teste
 
-A arquitetura distribui a apresentação do pedido, a comunicação com a API, as regras de negócio e o acesso ao banco entre componentes com responsabilidades definidas. Essa divisão ajuda a localizar uma falha e a escolher o nível de teste adequado. A Figura 1 apresenta as dependências entre os componentes implementados.
+A interface apresenta a compra, a API recebe as requisições e a aplicação coordena as regras e a persistência. A separação ajuda a descobrir se uma falha apareceu na tela, no processamento ou na gravação. A Figura 1 mostra como as partes se conectam.
 
 Figura 1 – Arquitetura do protótipo local
 
@@ -324,19 +324,19 @@ Fonte: especificação e registros de verificação do projeto (2026).
 
 ### 2.5.1 Decisões e consequências
 
-**Banco local e transação única:** o SQLite facilita a execução da demonstração e reúne as alterações do pedido em uma transação. Essa escolha ajuda a preservar a consistência, mas serializa as escritas e limita a capacidade. Uma expansão exige reavaliar esse comportamento.
+**SQLite e transações.** Um banco local simplifica a instalação. A mesma transação reúne pedido, baixa de estoque, pontos e evento. O custo é a fila de escritas: o SQLite grava uma por vez, e esse limite precisa ser revisto se a carga aumentar.
 
-**Gateway substituível:** o componente simulado permite provocar aprovação, recusa e pendência de forma controlada, sem conta comercial ou cobrança. Com isso, os testes podem verificar a reação do serviço a cada resposta. Latência, disponibilidade e segurança de um provedor real continuam fora dessa verificação.
+**Pagamento simulado.** O PaymentMock permite repetir aprovações, recusas e ausências de resposta sem cobrar ninguém. Nos testes, isso deixa sob controle a resposta de cada tentativa. Com uma operadora real, ainda seria preciso medir a latência e avaliar a disponibilidade e a segurança.
 
-**Repetição por chave:** o serviço recupera o pedido original quando recebe a mesma chave e o mesmo conteúdo. A interface guarda o carrinho, o resultado e a solicitação ainda sem resposta no armazenamento da sessão da aba. Assim, recarregar a página no mesmo endereço permite retomar a compra. Essa proteção depende da disponibilidade do armazenamento do navegador. Fechar a aba, limpar seus dados ou mudar a porta pode encerrar a recuperação. Uma compra iniciada com outra chave continua sendo uma nova solicitação.
+O servidor identifica um reenvio pelo cliente, pela unidade e pela chave. Se o conteúdo for igual, recupera o pedido original. A interface guarda o rascunho, o resultado e o envio pendente na sessão da aba. Recarregar a página no mesmo endereço permite retomar a compra quando esse armazenamento está disponível. Fechar a aba, limpar os dados ou mudar a porta pode interromper a recuperação. Uma chave nova inicia outra compra.
 
-**Pendência simulada:** a aprovação ou recusa é escolhida explicitamente na interface. Antes de confirmar, o serviço volta a conferir o estoque e aplica a baixa e os pontos na mesma transação. Se faltar estoque, o pedido permanece pendente e pode ser recusado depois. Repetir a decisão concluída recupera o resultado, enquanto uma decisão oposta é rejeitada. O comportamento demonstra a transição local e não substitui a conciliação com uma operadora.
+Ao aprovar uma pendência na tela, o serviço confere o estoque de novo. A baixa e os pontos entram na mesma transação. Se faltar estoque, a pendência permanece e pode ser recusada. Repetir a decisão recupera o resultado, e tentar o oposto gera conflito. Na produção, a decisão dependeria da conciliação com a operadora.
 
-**Arquitetura futura:** a proposta é utilizar uma API sem estado compartilhada entre canais, banco transacional e integração com confirmação idempotente. A reserva de estoque e a conciliação precisam considerar que o pagamento externo pode falhar em um momento diferente da gravação local. A transação SQLite, sozinha, não garante atomicidade entre o banco e um gateway real.
+Para atender os canais em produção, a proposta prevê API sem estado, banco transacional e confirmação idempotente. Como a cobrança externa pode falhar antes ou depois da gravação, a reserva de estoque e a conciliação precisam tratar essas duas situações. A transação local cobre os registros do SQLite.
 
 ## 2.6 Caso de uso e estados do pedido
 
-O caso de uso UC01 acompanha a compra desde a seleção dos itens até a mensagem apresentada ao cliente. Ele também define em que momento o estoque e os pontos podem mudar, conforme a resposta do pagamento.
+O UC01 segue a compra da escolha dos itens à resposta na tela e indica quando estoque e pontos podem mudar.
 
 ### 2.6.1 UC01 Finalizar pedido
 
@@ -372,23 +372,23 @@ Quadro 6 – Condições e resultados do pedido
 
 Fonte: especificação e registros de verificação do projeto (2026).
 
-A resolução da pendência mantém o código do pedido e acrescenta um evento de mudança de estado. Repetir a decisão recupera esse resultado, sem nova baixa, crédito de pontos ou evento. Em um sistema real, a decisão dependeria de uma resposta verificável do provedor de pagamento. O reenvio da solicitação, por si só, não deve iniciar outra cobrança.
+Resolver uma pendência conserva o código do pedido e acrescenta o evento da mudança de estado. Repetir a decisão recupera o resultado, sem outra baixa, crédito ou evento. Em uma integração real, a confirmação depende de resposta verificável do provedor, e o reenvio deve preservar a cobrança original.
 
 # 3 PLANO DE QUALIDADE
 
-O plano de qualidade define como revisar os requisitos, distribuir as responsabilidades, tratar os riscos e avaliar os controles de privacidade. Essas atividades orientam a decisão de aceitar a versão demonstrativa. A aceitação de negócio e as demais avaliações que dependem de participantes continuam planejadas.
+O plano usa requisitos, testes e registros para avaliar a versão demonstrativa. EV01 a EV04 e EV07 a EV08 documentam as execuções e os arquivos verificados. O aceite de negócio e as avaliações que dependem de participantes seguem pendentes.
 
 ## 3.1 Processo e responsabilidades
 
-Alterações que afetem o comportamento do pedido exigem nova avaliação. Os critérios de entrada e saída definem as condições para iniciar os testes e encerrar a verificação local. Os papéis previstos indicam quem deverá acompanhar cada atividade.
+Uma mudança no comportamento do pedido exige novos testes. Os critérios abaixo definem quando iniciar e encerrar a verificação local. O Quadro 7 indica os responsáveis pelas atividades de validação.
 
 ### 3.1.1 Processo
 
-A revisão começa pela definição do comportamento esperado. Em seguida, os riscos orientam a escolha dos cenários, mantendo a ligação entre requisito, teste e evidência a cada alteração. Após registrar e investigar uma falha, a equipe deve corrigi-la e repetir o teste. A decisão de liberar a versão também precisa considerar os riscos que os controles atuais ainda não tratam.
+O ponto de partida é o resultado esperado do pedido. A análise de riscos ajuda a decidir quais cenários testar primeiro, sempre com vínculo entre requisito, teste e evidência. Uma falha registrada passa por investigação, correção e reteste. Antes de liberar a versão, é preciso revisar os riscos que os controles ainda deixam em aberto.
 
-**Entrada nos testes:** os requisitos devem estar identificados, os dados fictícios disponíveis, a versão do código registrada e o banco isolado, sem pagamento real. **Saída do recorte demonstrativo:** todos os testes automatizados aprovados, evidências legíveis, requisitos pendentes identificados e nenhum defeito crítico conhecido em aberto no fluxo local. O atendimento dessas condições permite encerrar a avaliação da demonstração, sem autorizar a operação em produção. A organização dos critérios, dos retestes e dos registros de defeitos toma como referência o CTFL. As condições concretas foram definidas para este protótipo (ISTQB, 2024, seções 2.2.3, 5.1.3 e 5.5).
+**Início dos testes.** Identificar requisitos e versão do código, preparar dados fictícios e isolar o banco para executar o fluxo com pagamento simulado. **Encerramento da verificação local.** A suíte automatizada precisa passar, as evidências devem estar legíveis e as pendências, registradas. Qualquer defeito crítico conhecido no fluxo impede a liberação da demonstração. Esses critérios valem para o protótipo. O CTFL orientou a estrutura dos critérios, dos retestes e dos registros de defeitos (ISTQB, 2024, seções 2.2.3, 5.1.3 e 5.5).
 
-O Quadro 7 distribui as responsabilidades previstas. QA, sigla de Quality Assurance, identifica o papel de garantia da qualidade. Os representantes de negócio ainda precisam participar da validação.
+O Quadro 7 indica quem deve acompanhar cada atividade. QA (Quality Assurance) é o papel de garantia da qualidade. A participação dos representantes de negócio continua pendente.
 
 Quadro 7 – Papéis e responsabilidades previstos
 
@@ -404,7 +404,7 @@ Fonte: planejamento do projeto (2026).
 
 ### 3.1.2 Cronograma proposto para revisão e validação
 
-O cronograma do Quadro 8 distribui a revisão e as validações previstas em quatro etapas, com uma saída definida para cada uma.
+O Quadro 8 organiza a revisão e a validação em quatro etapas, com uma entrega prevista para cada uma.
 
 Quadro 8 – Cronograma proposto de validação
 
@@ -417,11 +417,11 @@ Quadro 8 – Cronograma proposto de validação
 
 Fonte: planejamento do projeto (2026).
 
-As quatro semanas indicam uma sequência proposta para organizar as próximas validações. As datas nos registros de evidências indicam quando os testes foram executados.
+As semanas indicam a ordem proposta das atividades. A data de cada execução consta no respectivo registro de evidência.
 
 ## 3.2 Análise de riscos
 
-A análise combina probabilidade e impacto para ordenar os riscos, conforme a abordagem apresentada no CTFL (ISTQB, 2024, seção 5.2). Neste projeto, foram propostas notas de 1 (baixo) a 3 (alto) para cada fator. A multiplicação dessas notas define a prioridade inicial. A escala e as avaliações não resultam de uma medição estatística de frequência. O responsável pelo negócio ainda deverá revisar os riscos que permanecem após os controles.
+A prioridade é o produto de P (probabilidade) por I (impacto). Cada fator recebe nota de 1 (baixo) a 3 (alto), conforme a abordagem do CTFL (ISTQB, 2024, seção 5.2). Por exemplo, P3 × I3 resulta em 9. As notas são estimativas do projeto. Antes da implantação, o responsável pelo negócio deverá revisar os riscos que permanecem após os controles.
 
 O Quadro 9 relaciona os riscos prioritários, os controles e as ações residuais.
 
@@ -441,13 +441,13 @@ Fonte: planejamento do projeto (2026).
 
 ### 3.2.1 Tratamento de defeitos
 
-O registro de defeito deve permitir que outra pessoa reproduza o problema. Ele precisa conter identificador, versão, passos, resultado esperado, resultado observado, evidência, gravidade e situação. Cobrança indevida, perda de pedido ou exposição de dados caracterizam defeitos críticos e impedem a liberação. Depois da correção, o cenário afetado e os testes de regressão pertinentes devem ser executados novamente. A investigação deve conferir se diferentes erros de execução têm a mesma causa antes de contá-los como defeitos independentes.
+Outra pessoa precisa conseguir repetir a falha a partir do registro. Para isso, anotar identificador, versão, passos, resultados esperado e observado, evidência, gravidade e situação. Cobrança indevida, perda de pedido e exposição de dados bloqueiam a liberação. Depois de corrigir, repetir o cenário e os testes de regressão relacionados. Antes de abrir defeitos separados, verificar se os erros observados têm uma causa comum.
 
 ## 3.3 Privacidade e proteção de dados
 
-A demonstração utiliza apenas identidades e dados fictícios de negócio. O aviso da interface explica a finalidade do uso, o armazenamento local e a ausência de cobrança. Nome, telefone, CPF e cartão não são solicitados, e o serviço rejeita campos que não estejam previstos. A opção de fidelidade é facultativa e fica desmarcada por padrão.
+A demonstração usa identidades e dados de negócio fictícios. O aviso informa a finalidade, o armazenamento local e a simulação de pagamento. A interface dispensa nome, telefone, CPF e cartão, e a API rejeita campos extras. A opção de fidelidade é facultativa e começa desmarcada.
 
-Para uma implantação real, a Lei Geral de Proteção de Dados Pessoais (LGPD) exige analisar finalidade, necessidade e transparência. Consentimento é uma das hipóteses legais e não deve ser usado como autorização genérica para todo tratamento. A execução do pedido pode envolver a hipótese contratual, sujeita à análise do contexto. Também são previstos direitos como acesso e correção (Brasil, 2018, arts. 6, 7, 8, 9 e 18).
+Para uso real, a LGPD exige definir a finalidade, coletar o necessário e informar a pessoa sobre o uso de seus dados. A execução do pedido pode se apoiar na hipótese contratual, conforme o contexto. Quando a base legal for o consentimento, a autorização deve ser específica. A pessoa também tem direitos de acesso e correção (Brasil, 2018, arts. 6, 7, 8, 9 e 18).
 
 O Quadro 10 reúne as decisões propostas para os tratamentos de dados.
 
@@ -466,15 +466,15 @@ Fonte: planejamento do projeto (2026).
 
 ### 3.3.1 Controles implementados e pendentes
 
-A API verifica o token de demonstração, limita o corpo da requisição a 16 KB e rejeita campos extras. O acesso ao banco utiliza consultas parametrizadas. Na interface, os resultados são inseridos como texto, sem interpretar HTML enviado pelo usuário.
+A API confere o token de demonstração, limita o corpo da requisição a 16 KB e rejeita campos extras. As consultas ao banco são parametrizadas, e a interface exibe os resultados como texto, sem executar HTML recebido.
 
-**Gestão de consentimento.** Pendente (não implementado no protótipo). O aviso explica o uso de dados fictícios, e a fidelidade é opcional e vem desmarcada. Para implantação real, o plano prevê registro e revogação do consentimento quando aplicável, finalidade específica para marketing e outros usos de dados reais, retenção e atendimento aos direitos do titular.
+**Gestão de consentimento.** Pendente (não implementado no protótipo). A demonstração avisa que os dados são fictícios e deixa a fidelidade desmarcada. Para uso real, será preciso definir as finalidades, inclusive para marketing, os prazos de retenção e o atendimento aos titulares, além de registrar consentimentos e permitir revogação quando aplicável.
 
-Também faltam HTTPS comercial, identidade real, criptografia em repouso e eliminação automatizada. O token fornecido pela página está restrito à demonstração local. O tratamento de dados pessoais reais depende dos controles previstos e da validação de conformidade.
+HTTPS comercial, identidade real, criptografia em repouso e eliminação automatizada também estão pendentes. O token atual pertence à sessão de demonstração local. O uso de dados pessoais depende da implantação dos controles e da avaliação de conformidade.
 
 # 4 PLANO DE TESTES
 
-O plano de testes cobre situações que podem comprometer a compra: valor incorreto, falta de estoque, pagamento sem resposta, repetição do envio e consulta por pessoa não autorizada. Cada cenário descreve as entradas e o resultado esperado. Seus identificadores permitem localizar os registros da execução e conferir os requisitos verificados.
+Se a resposta do pagamento se perde ou falta um item no estoque, o serviço precisa saber o que já aconteceu antes de avançar. Os testes cobrem esses casos, além de cálculo, reenvio e acesso indevido. Cada cenário registra a entrada e o resultado esperado, com um código para localizar a verificação.
 
 ## 4.1 Estratégia e ambiente
 
@@ -498,13 +498,13 @@ Fonte: especificação e registros de verificação do projeto (2026).
 
 ### 4.1.1 Ambiente e dados
 
-Os registros de 28 de setembro de 2026 foram obtidos com Python 3.14.7 em Windows AMD64, usando bibliotecas padrão, e com Google Chrome 154.0.8037.58, controlado por Playwright. O protótipo utiliza SQLite, que serializa as transações de escrita. Cada teste integrado de regras começa com um banco temporário novo. A exceção ocorre quando a própria verificação exige manter os dados entre etapas, como no teste de persistência.
+As execuções de 28 de setembro de 2026 usaram Python 3.14.7 no Windows AMD64, com a biblioteca padrão, e Google Chrome 154.0.8037.58 via Playwright. No SQLite, as escritas são serializadas. Cada teste integrado começa com um banco temporário novo. No teste de persistência, o banco é reaproveitado entre as etapas para conferir a recuperação.
 
-O pedido padrão reúne dois baiões e um suco, cupom RAIZES10, fidelidade selecionada e unidade REC. Quando a compra é confirmada, o resultado esperado é R$ 52,20 e 52 pontos. Os cenários indicam as alterações feitas nessa entrada. Como o código de cada pedido é gerado durante a execução, a conferência verifica sua criação ou manutenção entre respostas, sem exigir um identificador previamente fixado.
+Dois baiões e um suco, com o cupom RAIZES10 e fidelidade marcada em REC, formam o pedido padrão. Se o pagamento é aprovado, o total fica em R$ 52,20 e o pedido gera 52 pontos. Cada cenário altera uma condição dessa entrada. Como o código do pedido nasce na execução, o teste confere se ele foi criado ou recuperado.
 
 ## 4.2 Cenários de sistema
 
-Os cenários TS01 a TS18 acompanham a finalização do pedido e as falhas previstas para esse fluxo. Os resultados obtidos estão registrados em EV01. A conferência considera também pedidos, estoque, pontos e eventos no banco, conforme a regra de cada caso.
+EV01 reúne os resultados de TS01 a TS18. Além da resposta ao cliente, os casos conferem, quando aplicável, o que ficou gravado no banco: o pedido, o estoque, os pontos e os eventos.
 
 ### 4.2.1 TS01 Pedido nos cinco canais
 
@@ -586,11 +586,11 @@ PR12 provoca uma falha ao registrar o evento de confirmação. O pedido deve con
 
 ## 4.3 Validações complementares e humanas
 
-Concorrência, segurança e carga foram verificadas no ambiente local. O diagnóstico exploratório também foi executado. A aceitação com participantes e o procedimento acadêmico de estresse seguem pendentes.
+Concorrência, segurança, carga e recuperação foram verificadas localmente, incluindo o ensaio exploratório. Avaliação com participantes e estresse acadêmico em ambiente dedicado seguem pendentes.
 
 ### 4.3.1 Concorrência e segurança
 
-CC01 envia cinquenta repetições da mesma chave com vinte threads, enquanto em CC02 cinquenta solicitações com chaves distintas disputam dez unidades de estoque. O primeiro caso resultou em um único pedido. No segundo, houve dez confirmações e quarenta rejeições por falta de estoque. Essas rejeições são o comportamento esperado quando o produto se esgota e não entram na contagem de falhas técnicas.
+Em CC01, 20 threads repetiram a mesma chave 50 vezes e geraram um único pedido. Em CC02, 50 solicitações com chaves distintas disputaram 10 unidades. Houve 10 confirmações e 40 recusas por falta de estoque. As recusas são o resultado esperado quando acaba o produto.
 
 SE01 verifica a tentativa de consulta por outro cliente, e SE02, por operador de outra unidade. Os testes da API incluem ausência de sessão, JSON inválido, campos pessoais indevidos, corpo maior que 16 KB e cabeçalhos de resposta. A autorização do operador foi avaliada na camada de aplicação, pois o protótipo não possui tela de login de funcionário.
 
@@ -600,9 +600,9 @@ API09 interrompe a conexão durante a resposta, depois de o pedido ser gravado. 
 
 ### 4.3.2 UAT01 Protocolo de aceitação e usabilidade
 
-**Situação.** Piloto e UAT01 completo pendentes. O protocolo prevê dez participantes adultos, com perfis de cliente e operação. O moderador explicará a finalidade da sessão e o uso de dados fictícios. A tarefa inclui selecionar a unidade, montar o pedido, aplicar o cupom, conferir o total e interpretar a confirmação ou a pendência.
+**Situação.** Piloto e UAT01 completo pendentes. O protocolo prevê dez adultos com perfis de cliente e operação. Após a orientação sobre a sessão e os dados fictícios, cada participante deverá selecionar a unidade, montar o pedido, aplicar o cupom, conferir o total e interpretar a confirmação ou a pendência.
 
-O registro de cada sessão deverá conter código anônimo, canal, dispositivo, duração, conclusão sem ajuda, dificuldades e nota de satisfação de 1 a 5. A meta é que pelo menos nove participantes concluam a tarefa em até 120 segundos. O indicador de satisfação é a proporção de notas 4 ou 5 entre as respostas válidas. A meta é de 85%. A amostra de dez pessoas permite uma avaliação exploratória. Seus resultados não representam toda a rede.
+A ficha de cada sessão deve registrar código anônimo, canal, dispositivo, duração, ajuda recebida, dificuldades e satisfação de 1 a 5. A meta é de pelo menos nove conclusões sem intervenção em até 120 segundos e 85% de notas 4 ou 5 entre as respostas válidas. A amostra de dez pessoas serve para explorar dificuldades no fluxo.
 
 **Aceite de negócio:** um representante da operação deverá conferir os valores, a regra de fidelidade, o estoque por unidade e o encaminhamento da pendência. Nome, data e aprovação serão registrados somente após a participação efetiva. A retirada e a limpeza de sessão do totem precisam de um protótipo complementar para serem avaliadas.
 
@@ -616,7 +616,7 @@ O registro de cada sessão deverá conter código anônimo, canal, dispositivo, 
 
 ### 4.3.4 Recuperação e conclusão pela interface
 
-Os cenários adicionais da revisão 0.4 verificam a continuidade da compra quando a página é recarregada ou a comunicação falha. UI09 confere a recuperação do rascunho, incluindo unidade, canal, itens, cupom, fidelidade e opção de pagamento. UI10 confere a confirmação após recarga e a limpeza do carrinho ao iniciar um novo pedido. UI11 acompanha a pendência até a aprovação ou recusa simulada, com conferência de estoque e pontos. Os resultados individuais ficam em EV03.
+Na revisão 0.4, UI09 verifica se o rascunho recuperado conserva unidade, canal, itens, cupom, fidelidade e opção de pagamento. UI10 confere se a confirmação reaparece ao recarregar e se um novo pedido limpa o carrinho. UI11 leva a pendência à aprovação ou recusa simulada e verifica estoque e pontos. Os resultados estão em EV03.
 
 Em UI12, o teste simula a perda da resposta de uma compra, recarrega a página e repete o mesmo conteúdo com a mesma chave. O resultado esperado é recuperar o pedido original sem duplicar seus efeitos. UI15 verifica o limite de oito segundos para uma requisição sem resposta e a repetição segura. Esse limite evita que a tela fique indefinidamente aguardando, mas não comprova que o serviço deixou de processar o pedido. Por isso, uma nova tentativa conserva a solicitação original.
 
@@ -628,7 +628,7 @@ UI17 recarrega a página enquanto o envio ainda está em andamento e exige a rec
 
 # 5 PLANILHA DE MÉTRICAS
 
-O Quadro 12 reúne seis indicadores. A disponibilidade mensal da API e a satisfação constam como “Não medido”. **Gestão de consentimento.** Pendente (não implementado no protótipo).
+O Quadro 12 reúne seis indicadores. A disponibilidade mensal da API e a satisfação seguem como “Não medido”. **Gestão de consentimento.** Pendente (não implementado no protótipo).
 
 Quadro 12 – Indicadores, metas e resultados
 
@@ -645,17 +645,17 @@ Fonte: especificação e registros de verificação do projeto (2026).
 
 ## 5.1 Coleta e responsabilidade
 
-A cada versão, a equipe de qualidade deverá reunir os resultados dos testes e os registros de defeitos. A equipe de desenvolvimento analisará a latência após mudanças relevantes, e a operação acompanhará a disponibilidade continuamente, com revisão semanal. O responsável pela UAT coletará a satisfação após cada sessão. Para toda meta não atendida, deverá ser definida uma ação com responsável e prazo.
+A equipe de qualidade reúne testes e defeitos de cada versão. Desenvolvimento revê a latência após mudanças no fluxo. Cabe à operação monitorar a disponibilidade e revisar os dados semanalmente. A satisfação será coletada ao fim de cada sessão de UAT. Resultado abaixo da meta exige ação, responsável e prazo.
 
-Pelo método do posto mais próximo, o p95 corresponde ao 190º valor dos 200 tempos ordenados. A média usa todas as amostras válidas. As cinco requisições de aquecimento ficam fora da coleta. Na disponibilidade, intervalos sem coleta não contam como serviço disponível.
+O p95 é o 190º dos 200 tempos ordenados, pelo método do posto mais próximo. A média usa as 200 amostras válidas. As cinco requisições de aquecimento ficam fora da coleta. Lacunas de monitoramento permanecem no denominador da disponibilidade.
 
 # 6 RELATÓRIO FINAL DE CONFORMIDADE
 
-A avaliação final compara os requisitos com os resultados dos testes e apresenta a correção do defeito D01 e as telas registradas durante a verificação.
+O parecer usa os registros de teste para indicar quais requisitos foram atendidos no protótipo, onde ocorreu o D01 e quais avaliações ainda faltam.
 
 ## 6.1 Matriz de rastreabilidade
 
-A matriz do Quadro 13 permite localizar a evidência de cada requisito de qualidade. Quando a avaliação depende de participantes ou de monitoramento prolongado, a linha registra essa pendência.
+O Quadro 13 liga requisitos de qualidade a testes e evidências. As avaliações que precisam de participantes ou coleta mensal aparecem como pendentes.
 
 Quadro 13 – Rastreabilidade dos requisitos de qualidade
 
@@ -691,7 +691,7 @@ Quadro 14 – Cobertura dos requisitos funcionais
 
 Fonte: especificação e registros de verificação do projeto (2026).
 
-Há casos automatizados associados aos oito requisitos funcionais. Entre os requisitos de qualidade, duas avaliações ainda dependem de coleta: o protocolo com usuários, identificado por EV05, e o monitoramento de disponibilidade, identificado por EV06. Seus identificadores permitem localizar o planejamento, mas ainda não correspondem a resultados de execução.
+Os oito requisitos funcionais têm pelo menos um caso automatizado. EV05 descreve o teste com participantes, enquanto EV06 define a coleta mensal da disponibilidade da API. Ambos são protocolos com execução pendente.
 
 ## 6.2 Resultados e parecer
 
@@ -699,23 +699,23 @@ O parecer considera os testes, o comportamento sob carga e o tratamento das falh
 
 ### 6.2.1 Execução final
 
-A verificação da revisão 0.5, de 28 de setembro de 2026, terminou com **54/54 testes em Python e 18/18 cenários no navegador aprovados**. A suíte Python reúne testes unitários, de sistema, segurança, concorrência, API, regressão e resolução de pendências. EV01 registra os identificadores e os resultados individuais. Na contagem, cada método corresponde a um teste, mesmo quando avalia várias entradas. As combinações de dados de um mesmo método, portanto, não são contabilizadas como aprovações separadas.
+Em 28 de setembro de 2026, a revisão 0.5 passou em **54/54 testes em Python e 18/18 cenários no navegador**. EV01 reúne os casos Python e EV03 traz os da interface. A suíte Python cobre unidades, sistema, segurança, concorrência, API, regressão e pendências. Na contagem, um método vale um teste, mesmo quando usa várias entradas.
 
 Durante a carga, foram confirmados 200 de 200 pedidos. O maior tempo de resposta foi de 1108,249 ms. A vazão média foi de 151,27 pedidos por segundo em uma janela de 1,322 segundos. A base estava nova e o pagamento era simulado, sem latência externa. Por isso, os valores servem para comparar execuções locais nas mesmas condições. Estimar a capacidade de atendimento da rede exigiria uma carga mais longa, infraestrutura de produção e comunicação com serviços externos.
 
 ### 6.2.2 Defeito D01 e regressão
 
-A primeira execução revelou um problema no encerramento dos testes. Ao sair do gerenciador de contexto, a transação SQLite era concluída, mas a conexão continuava aberta. No Windows, isso impedia a remoção dos arquivos dos bancos temporários. O pedido podia apresentar o resultado esperado mesmo com a conexão ainda aberta.
+Na primeira rodada, a transação do SQLite terminava ao sair do gerenciador de contexto, mas a conexão permanecia aberta. O Windows mantinha os arquivos em uso, o que impedia a exclusão dos bancos temporários mesmo quando a regra do pedido produzia o resultado esperado.
 
-A falha gerou 26 erros de encerramento na suíte inicial de 34 testes. A investigação reuniu essas ocorrências em uma única causa, registrada como D01. Após a correção, a conexão passou a ser fechada na saída do contexto, mesmo em caso de exceção. O problema não voltou na execução seguinte.
+Os 26 erros de encerramento em 34 testes tinham uma única causa, registrada como D01. A correção passou a fechar a conexão na saída do contexto, inclusive quando ocorre uma exceção. O erro não voltou no reteste.
 
-EV07 conserva o registro inicial e o fechamento de D01. EV01 documenta a execução posterior. O intervalo de 0,335 hora corresponde à correção original. Revisões posteriores não foram somadas a esse tempo, pois alterariam a medição histórica do defeito.
+EV07 guarda o registro inicial e o fechamento do D01 em 0,335 h. EV01 mostra o resultado do reteste. O intervalo mede a correção original e exclui as alterações das revisões seguintes.
 
 ### 6.2.3 Correções de execução
 
 As revisões também passaram a incluir testes de falha. RG01 exige resposta 401 para um cabeçalho de sessão não ASCII. RG02 confere se o coletor registra falhas em subtestes e na limpeza dos recursos, enquanto RG03 exige que uma carga com falha termine com indicação de erro. RG04 verifica a recusa de uma segunda instância na mesma porta.
 
-UI07 verifica se a interface bloqueia mudanças no pedido durante o envio. UI08 simula a perda da resposta e repete a solicitação com o mesmo conteúdo e a mesma chave, sem nova baixa no estoque. A revisão também corrigiu uma falha que ocultava a confirmação quando o cardápio não era atualizado após a compra. UI01 agora verifica se a confirmação permanece visível nessa situação, acompanhada de um aviso sobre o estoque. Os ajustes e suas verificações estão relacionados em EV08.
+UI07 confere o bloqueio de mudanças durante o envio. Em UI08, a resposta se perde e o pedido é reenviado com o mesmo conteúdo e chave, sem nova baixa. UI01 registra outra correção: se a atualização do cardápio falha após a compra, a confirmação continua visível com o aviso sobre o estoque. EV08 reúne os ajustes e suas verificações.
 
 A revisão 0.4 amplia a recuperação: o rascunho, o resultado e a solicitação ainda sem resposta permanecem disponíveis após recarregar a mesma aba. O carregamento do cardápio pode ser repetido, e uma requisição sem resposta deixa de bloquear a tela após oito segundos. A conclusão simulada de pendências permite observar a confirmação ou a recusa mantendo o pedido original. Os cenários PR01 a PR12, API07, API08 e UI09 a UI18 verificam esses comportamentos e seus efeitos nos registros.
 
@@ -723,9 +723,9 @@ A revisão 0.5 corrigiu duas falhas nas requisições. Uma desconexão depois da
 
 ### 6.2.4 Parecer
 
-O parecer é favorável ao uso do protótipo em demonstração local. Os cenários executados confirmaram os cálculos e as alterações de estado previstas, incluindo falhas de pagamento, restrições de acesso e reenvio da mesma solicitação.
+O protótipo está apto à demonstração local. Os testes confirmaram os cálculos e as mudanças de estado previstas, inclusive com falhas de pagamento, consulta indevida e reenvio de uma solicitação.
 
-Estão pendentes o piloto e o UAT01 completo, a avaliação em aparelhos físicos e o procedimento acadêmico de estresse em ambiente dedicado (seção 4.3.3). A liberação comercial também depende da disponibilidade mensal, da autenticação real, da conciliação automática com o provedor de pagamento e dos controles de proteção de dados. A resolução manual da pendência integra a demonstração com pagamento simulado.
+Faltam o piloto, o UAT01 completo, os testes em aparelhos físicos e o estresse acadêmico em ambiente dedicado (seção 4.3.3). Para uso comercial, ainda é preciso medir a disponibilidade mensal, autenticar clientes reais, conciliar pagamentos com o provedor e implantar os controles de proteção de dados. A pendência é resolvida com pagamento simulado.
 
 Tabela 1 – Defeitos por versão
 
@@ -743,25 +743,25 @@ Dados de EV01, EV03, EV07 e EV08.
 
 ## 6.3 Evidências da interface em computador
 
-A identidade visual da Raízes do Nordeste aparece na página inicial e se mantém durante a montagem do pedido (Figura 2).
+A Figura 2 mostra a página do restaurante no computador, com o cardápio ao lado do resumo do pedido.
 
-Figura 2 – Identidade visual da página do restaurante
+Figura 2 – Tela do restaurante em computador
 
-![Identidade visual](Projeto_Qualidade_4992220/evidencias/identidade_visual.png)
+![Tela do restaurante, com cardápio e resumo do pedido](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/tela_desktop.png)
 
 Fonte: captura do protótipo durante a verificação da interface (2026).
 
-Os tons de areia, barro e verde, os títulos em serifa e as ilustrações inspiradas em xilogravura aproximam a página da proposta de cozinha nordestina. O cardápio e o resumo do pedido continuam no fluxo de compra verificado por UI01. A captura completa está identificada em EV03.
+Os tons de areia, barro e verde, as serifas e as ilustrações inspiradas em xilogravura remetem à cozinha nordestina. O cardápio, o cupom e o total ficam visíveis no fluxo de compra testado por UI01. A captura integra EV03.
 
 A tela de confirmação mostra o valor da compra e os pontos concedidos (Figura 3).
 
 Figura 3 – Confirmação do pedido e crédito de fidelidade
 
-![Confirmação do pedido](Projeto_Qualidade_4992220/evidencias/detalhe_confirmacao.png)
+![Confirmação do pedido](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/detalhe_confirmacao.png)
 
 Fonte: registro do teste UI01 na API local (2026).
 
-A API local retornou a confirmação com 52 pontos. O código do pedido foi criado durante o teste. Como o pagamento era simulado, a confirmação não envolveu cobrança ou comunicação com um gateway comercial.
+No UI01, a API local confirmou R$ 52,20 e 52 pontos com um código de pedido gerado na execução. O pagamento foi simulado, sem cobrança ou comunicação com um provedor.
 
 ## 6.4 Evidências da interface móvel e privacidade
 
@@ -769,7 +769,7 @@ Na largura de 390 pixels, o resumo reúne itens, desconto e total antes da confi
 
 Figura 4 – Resumo do pedido na interface móvel
 
-![Resumo móvel](Projeto_Qualidade_4992220/evidencias/resumo_mobile.png)
+![Resumo móvel](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/resumo_mobile.png)
 
 Fonte: captura do protótipo no navegador (2026).
 
@@ -779,7 +779,7 @@ O aviso de privacidade pode ser consultado na própria tela de pedido. A Figura 
 
 Figura 5 – Aviso de privacidade
 
-![Aviso de privacidade](Projeto_Qualidade_4992220/evidencias/aviso_privacidade.png)
+![Aviso de privacidade](4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias/aviso_privacidade.png)
 
 Fonte: registro do teste UI06 no navegador (2026).
 
@@ -789,7 +789,7 @@ O material de apoio inclui as capturas de pagamento recusado e pendente. As imag
 
 ## 6.5 Catálogo e reprodução das evidências
 
-O Quadro 15 indica onde encontrar o arquivo ou protocolo de cada evidência. EV05 e EV06 apontam para coletas futuras.
+O Quadro 15 localiza os registros EV01 a EV04, EV07 e EV08. Os protocolos EV05 e EV06 ainda aguardam coleta.
 
 Quadro 15 – Catálogo das evidências
 
@@ -806,7 +806,7 @@ Quadro 15 – Catálogo das evidências
 
 Fonte: especificação e registros de verificação do projeto (2026).
 
-Os hashes de EV04 identificam os arquivos usados em 28 de setembro. Ajustes posteriores, entre eles a reabertura da demonstração que já ocupa a porta local, fazem parte da versão consolidada em outubro. Por isso, os hashes históricos não representam essa consolidação. Os resultados e tempos apresentados neste relatório correspondem às execuções de EV01, EV02 e EV03, sem substituir esses registros por medições de outra versão.
+Os hashes de EV04 identificam os arquivos usados em 28 de setembro. A consolidação de outubro inclui ajustes posteriores, como reutilizar uma demonstração que já ocupa a porta local. As medições do relatório continuam vinculadas a EV01, EV02 e EV03, com o ambiente e a versão de cada execução.
 
 [Arquivos de evidência no GitHub](https://github.com/dmfariaas/Projeto-final/tree/main/4992220_Projeto_Qualidade_Completo/Projeto_Qualidade_4992220/evidencias)
 
@@ -825,11 +825,11 @@ Para zerar os dados da demonstração local, pare o servidor e remova `demo.sqli
 
 # 7 CONCLUSÃO
 
-A avaliação da finalização do pedido mostrou como as regras de valor, pagamento, estoque e fidelidade dependem umas das outras. Na compra utilizada nos testes, o total de R$ 52,20 precisa corresponder ao desconto aplicado. Os 52 pontos devem ser concedidos uma única vez, com a fidelidade selecionada, e o estoque só pode diminuir após a confirmação. Conferir esses efeitos em conjunto foi o principal critério de qualidade do projeto.
+No cenário de dois baiões e um suco, o desconto levou o total a R$ 52,20. Com a fidelidade ativa, os 52 pontos foram creditados uma única vez. O estoque baixou na confirmação. Quando a resposta se perdeu, a repetição da chave recuperou o pedido existente e preservou os saldos.
 
-Os testes confirmaram essas regras nas condições locais avaliadas. Também revelaram o defeito D01. A conexão continuava aberta após a transação e impedia a limpeza dos bancos temporários. O registro da causa, a correção e o reteste reforçaram a importância de verificar o encerramento da execução.
+O D01 mostrou por que também era preciso testar o encerramento. O cálculo podia estar certo e, ainda assim, a conexão aberta impedir que o Windows removesse o banco temporário. A correção foi registrada e retestada.
 
-A continuidade do trabalho depende da avaliação das condições ainda ausentes no protótipo. A observação de usuários deverá identificar dificuldades de uso. O monitoramento mensal e o estresse prolongado deverão produzir dados sobre a operação ao longo do tempo. Os resultados atuais permitem demonstrar as regras e repetir as verificações locais. O Quadro 16 organiza as ações necessárias para avançar além dessa etapa.
+Hoje o protótipo permite repetir o fluxo com pagamento simulado. Para operar com clientes reais, faltam testes com participantes e em aparelhos físicos, estresse em ambiente dedicado e medição mensal da API. O Quadro 16 inclui ainda as etapas de integração, segurança e proteção de dados.
 
 Quadro 16 – Próximas ações e evidências de conclusão
 
@@ -856,9 +856,9 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
 # DECLARAÇÃO DE USO DE INTELIGÊNCIA ARTIFICIAL
 
-**Ferramenta e finalidade.** Na elaboração deste projeto, foram utilizados o ChatGPT e o assistente Codex, da OpenAI. A assistência compreendeu a preparação de versões iniciais do texto, a definição de requisitos e cenários de teste, a implementação e revisão do protótipo, a organização da planilha, a formatação do relatório e o apoio à execução das verificações e à publicação. Na revisão final do documento, o Codex auxiliou na correção ortográfica, na pontuação e na fluidez da redação.
+**Ferramentas e finalidade.** ChatGPT e Codex, da OpenAI, apoiaram rascunhos, requisitos e cenários de teste. O apoio também abrangeu implementação e revisão do protótipo, organização da planilha, formatação do PDF, verificações e publicação. Nesta revisão, o Codex auxiliou na edição do texto, na conferência de evidências e na legibilidade do PDF.
 
-**Prompts principais.** Os itens abaixo resumem e reformulam solicitações efetivamente registradas na conversa, preservando seu sentido. A lista é uma seleção das orientações principais:
+**Prompts principais.** Os itens abaixo sintetizam pedidos registrados na conversa e preservam seu sentido.
 
 1. Atue como um revisor acadêmico e analista de projetos. Analise minuciosamente o roteiro fornecido abaixo e extraia:
    1. Requisitos obrigatórios: O que precisa ser feito ou desenvolvido.
@@ -880,12 +880,12 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
    Em seguida, forneça a sequência exata de comandos Git (status, add, commit seguindo Conventional Commits e push) para subir todas as alterações pendentes ao repositório no GitHub de forma segura.
 
-**Transparência no uso de ferramentas.** Durante a elaboração deste trabalho, a inteligência artificial auxiliou na preparação das primeiras versões do texto, na definição de requisitos e cenários de teste e na revisão da redação e da coesão do Resumo, do Abstract e das seções 1 a 7. Abaixo constam exemplos de passagens preparadas com essa assistência.
+**Trechos aproveitados.** ChatGPT e Codex apoiaram o Resumo, o Abstract e as seções 1 a 7. Os exemplos abaixo mostram trechos da versão revisada.
 
-1. Resumo: “A confirmação de uma compra precisa corresponder ao valor pago, ao estoque disponível e aos pontos de fidelidade concedidos.”
-2. Introdução: “Ao comprar dois baiões e um suco, o cliente espera conferir o valor, receber a confirmação e retirar os produtos na unidade escolhida.”
-3. Conclusão: “A avaliação da finalização do pedido mostrou como as regras de valor, pagamento, estoque e fidelidade dependem umas das outras.”
+1. Resumo: “Se a confirmação não aparece na tela e o cliente envia o pedido de novo, a compra deve manter o mesmo valor, uma única baixa de estoque e um único crédito de pontos quando houver fidelidade.”
+2. Introdução: “Quem compra dois baiões e um suco com o cupom RAIZES10 espera pagar R$ 52,20 e retirar o pedido na unidade escolhida.”
+3. Conclusão: “No cenário de dois baiões e um suco, o desconto levou o total a R$ 52,20.”
 
-Em relação ao código-fonte, o apoio abrangeu a implementação e a revisão de rotinas da interface, do serviço de pedidos, do armazenamento e dos testes automatizados, além dos iniciadores e dos guias. A arquitetura e as regras de negócio estão descritas no relatório. Os resultados quantitativos permanecem vinculados às evidências de execução do projeto.
+No código, o apoio abrangeu interface, serviço de pedidos, armazenamento, testes automatizados, iniciadores e guias. Os resultados de execução estão vinculados aos registros do projeto.
 
-O Codex auxiliou na execução do ensaio exploratório local de 26/11/2026 e na revisão de consistência dos registros de carga, estresse e recuperação na Planilha de Métricas e nas seções 4.3, 5 e 6 do relatório.
+O Codex auxiliou na execução do ensaio exploratório local de 26/11/2026 e na conferência dos registros de carga, estresse e recuperação na Planilha de Métricas e nas seções 4.3, 5 e 6 do relatório.
