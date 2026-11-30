@@ -36,13 +36,13 @@ Professor: Me. Rodrigo Nascimento.
 
 # RESUMO
 
-Se a confirmação não aparece na tela e o cliente envia o pedido de novo, a compra deve manter o mesmo valor, uma única baixa de estoque e um único crédito de pontos quando houver fidelidade. Para verificar esse comportamento, o projeto usa um protótipo web da rede fictícia Raízes do Nordeste com SQLite e pagamento simulado. Na rodada inicial, um defeito no fechamento das conexões SQLite no Windows (D01) provocou 26 erros de execução. Após a correção, passaram 54 testes em Python e 18 no navegador. Os casos verificaram os cálculos, a separação de estoque entre unidades, o acesso e a prevenção de duplicidade no reenvio. A carga local de 200 pedidos com dez threads teve tempo médio de 61,121 ms e p95 de 149,676 ms. Para uso comercial, ainda faltam integração com serviços reais, medição mensal da disponibilidade, testes com usuários e aparelhos físicos e o procedimento acadêmico de estresse em ambiente dedicado.
+A finalização de pedidos em aplicativo, web, totem, balcão e retirada exige que o valor confirmado, o estoque e os pontos de fidelidade permaneçam consistentes quando o pagamento fica sem resposta ou a solicitação é reenviada. Para avaliar esse comportamento, a estratégia de qualidade foi aplicada a um protótipo web local da rede fictícia Raízes do Nordeste, com SQLite e pagamento simulado. Na execução inicial, o defeito D01 no fechamento de conexões no Windows causou 26 erros em 34 testes. Após a correção, os 72 testes automatizados da revisão 0.5 foram aprovados, com 54 em Python e 18 no navegador. Os cenários verificaram o cálculo do pedido, a separação de estoque entre unidades, as restrições de acesso previstas e a prevenção de efeitos duplicados no reenvio. No ensaio de carga com 200 pedidos e dez threads, o tempo médio de resposta foi de 61,121 ms e o percentil 95, de 149,676 ms. A operação comercial ainda depende de integrar serviços reais, medir a disponibilidade mensal, testar em aparelhos físicos e sob estresse em ambiente dedicado e validar o fluxo com usuários e representantes da operação.
 
 **Palavras-chave:** qualidade de software; pedidos; rastreabilidade; testes; franquias.
 
 # ABSTRACT
 
-If confirmation fails to appear and the customer resends the order, the purchase should keep the same total, reduce stock only once, and award points only once if the customer opted into the loyalty program. The project tests this behavior in a web prototype for the fictional Raízes do Nordeste restaurant chain, using SQLite and simulated payments. In the first run, a defect in the way SQLite connections closed on Windows (D01) caused 26 execution errors. After the fix, 54 Python tests and 18 browser tests passed. They covered order totals, stock separation across locations, access controls, and duplicate prevention on retries. In a local load test of 200 orders with ten threads, the mean response time was 61.121 ms and the p95 was 149.676 ms. Commercial use still requires integration with live services, monthly availability monitoring, testing with users and physical devices, and the planned stress test in a dedicated environment.
+When an order is placed through an app, a website, a kiosk, a counter, or a pickup channel, the confirmed amount, stock levels, and loyalty points must remain consistent even if the payment service does not respond or the request is retried. To assess this behavior, the quality strategy was applied to a local web prototype for the fictional Raízes do Nordeste restaurant chain using SQLite and simulated payments. In the initial run, a defect in closing connections on Windows (D01) caused 26 errors across 34 tests. After the fix, all 72 automated tests for revision 0.5 passed, including 54 Python tests and 18 browser tests. The scenarios checked order totals, stock separation between locations, the specified access restrictions, and prevention of duplicate effects on retries. In a load test of 200 orders with ten threads, the mean response time was 61.121 ms and the 95th percentile was 149.676 ms. Commercial operation still requires integration with live services, monthly availability monitoring, testing on physical devices and under stress in a dedicated environment, and validation with users and operations representatives.
 
 **Keywords:** software quality; orders; traceability; testing; franchises.
 
@@ -132,11 +132,11 @@ If confirmation fails to appear and the customer resends the order, the purchase
 
 # 1 INTRODUÇÃO
 
-Quem compra dois baiões e um suco com o cupom RAIZES10 espera pagar R$ 52,20 e retirar o pedido na unidade escolhida. Se ativou a fidelidade, recebe 52 pontos. Se a confirmação falhar na tela, é natural tentar de novo. O sistema precisa recuperar a compra já registrada sem descontar estoque ou conceder pontos pela segunda vez.
+No cenário de dois baiões e um suco, o cupom RAIZES10 reduz o total para R$ 52,20. A confirmação deve atualizar o estoque da unidade selecionada e, se o cliente aderir à fidelidade, creditar 52 pontos. Se a resposta ao cliente se perde após a gravação, o reenvio com a mesma chave deve recuperar o pedido original e preservar os saldos.
 
-Esse risco definiu o recorte do projeto. Os testes abordam a falta de resposta do pagamento, a disputa pelo mesmo estoque e o reenvio da compra. A indicação que aparece na tela é conferida com o registro do pedido e com os saldos.
+A avaliação concentra-se na falta de resposta do pagamento, na disputa pelo estoque e na repetição do pedido. Em cada caso, os testes comparam a indicação exibida ao cliente com o estado do pedido e os saldos registrados no banco.
 
-O roteiro da disciplina prevê cinco componentes para registrar esse percurso: Documento de Requisitos, Plano de Qualidade, Plano de Testes, Planilha de Métricas e Relatório Final de Conformidade (Nascimento, 2026). Juntos, eles ligam as regras a seus testes e aos resultados disponíveis.
+Os cinco componentes previstos no roteiro da disciplina organizam essa verificação, desde o Documento de Requisitos e os Planos de Qualidade e de Testes até a Planilha de Métricas e o Relatório Final de Conformidade (Nascimento, 2026).
 
 **Demonstração online:** https://dmfariaas.github.io/raizes-do-nordeste/
 
@@ -154,13 +154,13 @@ Definir e avaliar uma estratégia de qualidade para concluir pedidos nos cinco c
 
 ## 1.3 Referencial adotado
 
-A apresentação pública do modelo ISO/IEC 25010:2023 orientou a escolha dos aspectos observados nos testes, como desempenho, confiabilidade, segurança e uso da interface. A consulta serviu para estruturar os requisitos do protótipo (ISO, 2023).
+A descrição pública do modelo ISO/IEC 25010:2023 serviu para estruturar os requisitos de desempenho, confiabilidade, segurança e uso da interface. A avaliação foi delimitada aos aspectos verificáveis no protótipo local (ISO, 2023).
 
-A seção 1.4.4 do programa Certified Tester Foundation Level (CTFL), versão 4.0.1, orientou o vínculo entre cada requisito, seus testes, os resultados e os defeitos encontrados (ISTQB, 2024). As metas de tempo de resposta e disponibilidade foram escolhidas para o projeto e precisam ser revistas diante das condições de uma operação real.
+A seção 1.4.4 do Certified Tester Foundation Level (CTFL), versão 4.0.1, orientou a rastreabilidade entre requisitos, testes, resultados e defeitos (ISTQB, 2024). As metas de resposta e disponibilidade foram definidas para o projeto. Sua aplicação em produção depende de reavaliação com a infraestrutura e a carga previstas.
 
 ## 1.4 Natureza das evidências
 
-Com pagamento simulado, é possível repetir uma recusa ou a ausência de resposta e conferir os saldos a cada tentativa. A integração com um provedor real exige verificação própria. O Quadro 1 distingue os testes com registro de execução, as condições simuladas e os procedimentos planejados.
+A avaliação utilizou a API local em 127.0.0.1 e o banco SQLite. As respostas simuladas permitem reproduzir uma recusa ou a ausência de resposta e conferir os saldos. O Quadro 1 distingue as execuções registradas, as condições simuladas e as validações planejadas.
 
 Quadro 1 – Classificação das evidências
 
@@ -421,9 +421,7 @@ As semanas indicam a ordem proposta das atividades. A data de cada execução co
 
 ## 3.2 Análise de riscos
 
-A prioridade é o produto de P (probabilidade) por I (impacto). Cada fator recebe nota de 1 (baixo) a 3 (alto), conforme a abordagem do CTFL (ISTQB, 2024, seção 5.2). Por exemplo, P3 × I3 resulta em 9. As notas são estimativas do projeto. Antes da implantação, o responsável pelo negócio deverá revisar os riscos que permanecem após os controles.
-
-O Quadro 9 relaciona os riscos prioritários, os controles e as ações residuais.
+O pedido duplicado e o estoque negativo receberam a maior prioridade porque afetam diretamente os saldos e a confirmação da compra. Com base no CTFL, a análise multiplica P (probabilidade) por I (impacto), ambos em escala de 1 a 3 (ISTQB, 2024, seção 5.2). Para esses dois riscos, P3 × I3 resulta em 9. As notas expressam estimativas do projeto. O Quadro 9 relaciona os controles aos riscos que deverão ser reavaliados antes da implantação.
 
 Quadro 9 – Riscos, controles e ações residuais
 
@@ -825,11 +823,11 @@ Para zerar os dados da demonstração local, pare o servidor e remova `demo.sqli
 
 # 7 CONCLUSÃO
 
-No cenário de dois baiões e um suco, o desconto levou o total a R$ 52,20. Com a fidelidade ativa, os 52 pontos foram creditados uma única vez. O estoque baixou na confirmação. Quando a resposta se perdeu, a repetição da chave recuperou o pedido existente e preservou os saldos.
+No cenário de referência, a aplicação do cupom levou o total a R$ 52,20. Ao confirmar o pedido, o serviço atualizou o estoque da unidade e creditou os 52 pontos uma única vez quando a fidelidade estava ativa. Nos testes em que a resposta se perdeu, o reenvio com a mesma chave recuperou o pedido existente e preservou os saldos.
 
-O D01 mostrou por que também era preciso testar o encerramento. O cálculo podia estar certo e, ainda assim, a conexão aberta impedir que o Windows removesse o banco temporário. A correção foi registrada e retestada.
+A execução inicial também evidenciou uma falha no encerramento dos testes. Conexões SQLite permaneceram abertas no Windows e impediram a remoção dos bancos temporários. O defeito D01 reuniu as 26 ocorrências, e o reteste de regressão confirmou a correção.
 
-Hoje o protótipo permite repetir o fluxo com pagamento simulado. Para operar com clientes reais, faltam testes com participantes e em aparelhos físicos, estresse em ambiente dedicado e medição mensal da API. O Quadro 16 inclui ainda as etapas de integração, segurança e proteção de dados.
+Os resultados sustentam a demonstração local com pagamento simulado. O piloto e o UAT01 completo, os testes em aparelhos físicos, o estresse em ambiente dedicado e a medição mensal da API permanecem pendentes. Para uso comercial, o Quadro 16 também prevê autenticação real, conciliação de pagamentos e controles de proteção de dados.
 
 Quadro 16 – Próximas ações e evidências de conclusão
 
@@ -856,7 +854,7 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
 # DECLARAÇÃO DE USO DE INTELIGÊNCIA ARTIFICIAL
 
-**Ferramentas e finalidade.** ChatGPT e Codex, da OpenAI, apoiaram rascunhos, requisitos e cenários de teste. O apoio também abrangeu implementação e revisão do protótipo, organização da planilha, formatação do PDF, verificações e publicação. Nesta revisão, o Codex auxiliou na edição do texto, na conferência de evidências e na legibilidade do PDF.
+**Ferramentas e finalidade.** ChatGPT e Codex, da OpenAI, apoiaram a redação, a especificação dos requisitos e o planejamento dos testes. Também auxiliaram na implementação e na revisão do protótipo, na organização das métricas e na publicação. Na preparação do PDF, o Codex apoiou a revisão do tom acadêmico, a conferência das evidências e a diagramação.
 
 **Prompts principais.** Os itens abaixo sintetizam pedidos registrados na conversa e preservam seu sentido.
 
@@ -882,9 +880,9 @@ NASCIMENTO, Rodrigo. **Projeto multidisciplinar: trilha Qualidade de Software: r
 
 **Trechos aproveitados.** ChatGPT e Codex apoiaram o Resumo, o Abstract e as seções 1 a 7. Os exemplos abaixo mostram trechos da versão revisada.
 
-1. Resumo: “Se a confirmação não aparece na tela e o cliente envia o pedido de novo, a compra deve manter o mesmo valor, uma única baixa de estoque e um único crédito de pontos quando houver fidelidade.”
-2. Introdução: “Quem compra dois baiões e um suco com o cupom RAIZES10 espera pagar R$ 52,20 e retirar o pedido na unidade escolhida.”
-3. Conclusão: “No cenário de dois baiões e um suco, o desconto levou o total a R$ 52,20.”
+1. Resumo: “A finalização de pedidos em aplicativo, web, totem, balcão e retirada exige que o valor confirmado, o estoque e os pontos de fidelidade permaneçam consistentes quando o pagamento fica sem resposta ou a solicitação é reenviada.”
+2. Introdução: “No cenário de dois baiões e um suco, o cupom RAIZES10 reduz o total para R$ 52,20.”
+3. Conclusão: “No cenário de referência, a aplicação do cupom levou o total a R$ 52,20.”
 
 No código, o apoio abrangeu interface, serviço de pedidos, armazenamento, testes automatizados, iniciadores e guias. Os resultados de execução estão vinculados aos registros do projeto.
 
